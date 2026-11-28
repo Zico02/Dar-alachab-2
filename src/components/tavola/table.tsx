@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BRAND, DISHES, INGREDIENTS, NAV, SCATTER } from "../../config";
 import { addToOrder, orderCount, useOrder } from "./order";
+import { onShowDish } from "./front";
 
 /**
  * The menu, on the table.
@@ -100,6 +101,9 @@ export function Table() {
     if (d > N / 2) d -= N;
     goTo(here + d);
   }, [goTo]);
+
+  // a dish added from the menu below comes to the front of the table
+  useEffect(() => onShowDish(goToDish), [goToDish]);
 
   /* ── the frame loop ─────────────────────────────────────────────── */
   useEffect(() => {

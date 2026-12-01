@@ -447,3 +447,27 @@ html { scroll-behavior: smooth; }
   [data-rv] { opacity: 1; transform: none; }
   .tx-market-run { overflow-x: auto; }
 }
+
+/* ── Dar Al Achab: a fixed menu, reviews in place of the cellar ───── */
+.tv-price small { display: block; margin-top: 6px; font-family: var(--font-sans), sans-serif; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.66; }
+a.tv-cta, a.tx-send { text-decoration: none; }
+.tx-plus.is-included { border-color: transparent; font-size: 14px; opacity: 0.7; }
+.tx-reviews { padding: 0; list-style: none; }
+.tx-review { grid-template-columns: minmax(150px, 0.7fr) 2fr; }
+.tx-review .tx-wine-name span { letter-spacing: 0.3em; opacity: 0.9; color: #c9a227; }
+.tx-review .tx-wine-with { font-family: var(--font-serif), Georgia, serif; font-size: clamp(17px, 1.6vw, 22px); line-height: 1.4; }
+.tx-review .tx-wine-with img { flex: none; width: 64px; height: 64px; }
+.tx-review > :nth-child(n + 3) { display: none; }
+.tx-review > :nth-child(2) { text-align: left; }
+.tx-find address > a:first-child span { display: block; }
+.tx-find address > a:first-child { margin-bottom: 10px; }
+.tx-closed { display: block; margin-top: 8px; font-style: normal; font-size: 13px; color: #f0a07a; }
+.tx-go:disabled { opacity: 0.4; cursor: not-allowed; }
+.tx-foot-mark { font-size: clamp(56px, 15vw, 220px); }
+@media (max-width: 760px) {
+  .tx-review { grid-template-columns: 1fr; gap: 10px; }
+  .tx-review .tx-wine-with { display: flex; }
+}
+@media (max-width: 760px) {
+  .tv-brand { font-size: 17px; letter-spacing: 0.12em; white-space: nowrap; }
+}

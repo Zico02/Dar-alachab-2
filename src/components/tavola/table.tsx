@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BRAND, DISHES, INGREDIENTS, NAV, SCATTER } from "../../config";
+import { ASSETS, BRAND, DISHES, DISH_DIR, INGREDIENTS, MENU_PRICE, NAV, SCATTER, money } from "../../config";
 import { addToOrder, orderCount, useOrder } from "./order";
 import { onShowDish } from "./front";
 
@@ -27,7 +27,6 @@ import { onShowDish } from "./front";
  * directly; React only re-renders when the current dish changes.
  */
 
-const BASE = "https://studio.smartduke.com/demo/tavola";
 const N = DISHES.length;
 const STEP = 360 / N;          // degrees between plates
 const TABLE = 2000;            // table diameter, in table units
@@ -41,7 +40,6 @@ const INTRO_MS = 2600;
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const rad = (d: number) => (d * Math.PI) / 180;
-const money = (n: number) => `${BRAND.currency}${n}`;
 const two = (n: number) => String(n).padStart(2, "0");
 
 /** Where the ingredient cut-outs land round the plate in the detail view: [angle°, distance in plate-widths, size in plate-widths, tilt°]. */
@@ -285,6 +283,8 @@ export function Table() {
   useEffect(() => { setQty(1); }, [active]);
 
   const dish = DISHES[active];
+  // a course that comes with the menu cannot be ordered alone: only the fish is chosen
+  const choice = dish.price > 0;
   const addDish = () => {
     addToOrder(`d${active}`, qty);
     setAdded(true);
@@ -297,17 +297,17 @@ export function Table() {
       className={`tavola${open ? " is-open" : ""}`}
       style={{ ["--linen" as string]: dish.linen, ["--floor" as string]: dish.floor, ["--accent" as string]: dish.accent }}
       aria-roledescription="carousel"
-      aria-label={`${BRAND.name} menu`}
+      aria-label={`${BRAND.name}, le menu`}
     >
       {/* the table */}
       <div
-        className="tv-stage" ref={stage} tabIndex={0} aria-label="The table — drag to turn it, or use the arrow keys"
+        className="tv-stage" ref={stage} tabIndex={0} aria-label="La table : faites-la tourner en la faisant glisser, ou avec les flèches du clavier"
         onClick={(e) => { if (open && (e.target as HTMLElement).closest(".tv-plate") === null) setOpen(false); }}
       >
         <div className="tv-world" ref={world}>
           <div className="tv-table-shadow" aria-hidden />
           <div className="tv-table" ref={table}>
-            <div className="tv-linen" style={{ backgroundImage: `url(${BASE}/linen.webp)` }} aria-hidden />
+            <div className="tv-linen" style={{ backgroundImage: `url(${ASSETS}/linen.webp)` }} aria-hidden />
             <svg className="tv-ring" viewBox="-300 -300 600 600" aria-hidden>
               <defs><path id="tv-ring-path" d="M 0,-205 a 205,205 0 1,1 -0.01,0" /></defs>
               <text><textPath href="#tv-ring-path" textLength="1280">{BRAND.ring}</textPath></text>
@@ -319,7 +319,7 @@ export function Table() {
               return (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  key={i} className="tv-scatter" src={`${BASE}/ing/${g.file}`} alt="" draggable={false} decoding="async"
+                  key={i} className="tv-scatter" src={`${ASSETS}/ing/${g.file}`} alt="" draggable={false} decoding="async"
                   width={Math.round((s.size * g.w) / long)} height={Math.round((s.size * g.h) / long)}
                   style={{ left: TABLE / 2 + s.radius * Math.cos(rad(s.angle)), top: TABLE / 2 + s.radius * Math.sin(rad(s.angle)), ["--turn" as string]: `${s.turn}deg` }}
                 />
@@ -334,13 +334,13 @@ export function Table() {
                   if (stage.current?.dataset.dragged) { e.preventDefault(); return; }
                   if (i === active) setOpen((o) => !o); else if (!open) goToDish(i);
                 }}
-                aria-label={i === active ? `${d.name.join(" ")} — ${open ? "close" : "view"} the dish` : d.name.join(" ")}
+                aria-label={i === active ? `${d.name.join(" ")} — ${open ? "fermer" : "voir"} le plat` : d.name.join(" ")}
                 aria-current={i === active}
                 aria-expanded={i === active ? open : undefined}
               >
                 <span className="tv-plate-shadow" ref={(n) => { shadows.current[i] = n; }} aria-hidden />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`${BASE}/dishes/${d.file}`} alt="" width={PLATE} height={PLATE} draggable={false} decoding="async" />
+                <img src={`${DISH_DIR}/${d.file}`} alt="" width={PLATE} height={PLATE} draggable={false} decoding="async" />
               </button>
             ))}
           </div>
@@ -366,7 +366,7 @@ export function Table() {
                 }}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`${BASE}/ing/${g.file}`} alt="" draggable={false} decoding="async" />
+                <img src={`${ASSETS}/ing/${g.file}`} alt="" draggable={false} decoding="async" />
               </span>
             );
           })}
@@ -374,12 +374,12 @@ export function Table() {
       </div>
 
       <header className="tv-nav">
-        <a href="#" className="tv-brand" aria-label={`${BRAND.name} home`}>{BRAND.name}<span>{BRAND.tagline}</span></a>
-        <nav aria-label="Main">{NAV.map((n) => <a key={n} href={`#${n.toLowerCase()}`}>{n}</a>)}</nav>
-        <a href="#menu" className="tv-order" aria-label={`Your order, ${order} items`}>Order <span key={order}>{order}</span></a>
+        <a href="#" className="tv-brand" aria-label={`${BRAND.name}, accueil`}>{BRAND.name}<span>{BRAND.tagline}</span></a>
+        <nav aria-label="Principal">{NAV.map((n) => <a key={n.id} href={`#${n.id}`}>{n.label}</a>)}</nav>
+        <a href="#menu" className="tv-order" aria-label={`Votre table, ${order} menus`}>Ma table <span key={order}>{order}</span></a>
       </header>
 
-      <a href="#kitchen" className="tv-more">The kitchen, the cellar, a table <i aria-hidden="true">↓</i></a>
+      <a href="#maison" className="tv-more">La maison, les avis, une table <i aria-hidden="true">↓</i></a>
 
       {/* the dish at the front */}
       <div className="tv-copy">
@@ -399,46 +399,52 @@ export function Table() {
         <div className="tv-summary" key={`s${active}`}>
           <p className="tv-line">{dish.line}</p>
           <div className="tv-row">
-            <b className="tv-price">{money(dish.price)}</b>
-            <button type="button" className="tv-cta" onClick={() => setOpen(true)}>View the dish <i aria-hidden>→</i></button>
+            <b className="tv-price">{money(MENU_PRICE)}<small>{choice ? "le menu, avec ce poisson" : "compris dans le menu"}</small></b>
+            <button type="button" className="tv-cta" onClick={() => setOpen(true)}>Voir le plat <i aria-hidden>→</i></button>
           </div>
         </div>
 
         <div className="tv-controls">
-          <button type="button" onClick={() => step(-1)} aria-label="Previous dish" className="tv-arrow">←</button>
+          <button type="button" onClick={() => step(-1)} aria-label="Plat précédent" className="tv-arrow">←</button>
           <ol>
             {DISHES.map((d, i) => (
-              <li key={d.file}><button type="button" onClick={() => goToDish(i)} aria-label={`Go to ${d.name.join(" ")}`} aria-current={i === active} /></li>
+              <li key={d.file}><button type="button" onClick={() => goToDish(i)} aria-label={`Aller à ${d.name.join(" ")}`} aria-current={i === active} /></li>
             ))}
           </ol>
-          <button type="button" onClick={() => step(1)} aria-label="Next dish" className="tv-arrow">→</button>
+          <button type="button" onClick={() => step(1)} aria-label="Plat suivant" className="tv-arrow">→</button>
         </div>
         </div>
 
-        <aside className="tv-detail" aria-label={`${dish.name.join(" ")} — details`} aria-hidden={!open} inert={!open}>
-        <button type="button" ref={closeBtn} className="tv-back" onClick={() => setOpen(false)}><i aria-hidden>←</i> Back to the table</button>
+        <aside className="tv-detail" aria-label={`${dish.name.join(" ")} — détails`} aria-hidden={!open} inert={!open}>
+        <button type="button" ref={closeBtn} className="tv-back" onClick={() => setOpen(false)}><i aria-hidden>←</i> Retour à la table</button>
         <div className="tv-detail-in" key={dish.file}>
           {/* on a phone the big name is hidden behind the sheet, so the sheet carries it */}
-          <p className="tv-detail-name">{dish.name.join(" ")} <b>{money(dish.price)}</b></p>
+          <p className="tv-detail-name">{dish.name.join(" ")} <b>{choice ? money(MENU_PRICE) : "Compris"}</b></p>
           <p className="tv-line">{dish.line}</p>
-          <h2>On the plate</h2>
+          <h2>Dans l&apos;assiette</h2>
           <ul>
             {dish.onThePlate.map((x, i) => <li key={x} style={{ ["--i" as string]: i }}>{x}</li>)}
           </ul>
           <dl>
-            <div><dt>Allergens</dt><dd>{dish.allergens}</dd></div>
-            <div><dt>We pour</dt><dd>{dish.pairing}</dd></div>
+            <div><dt>Allergènes</dt><dd>{dish.allergens}</dd></div>
+            <div><dt>Servi avec</dt><dd>{dish.pairing}</dd></div>
           </dl>
+          {choice ? (
           <div className="tv-buy">
-            <div className="tv-qty" role="group" aria-label="Portions">
-              <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="One fewer" disabled={qty <= 1}>−</button>
+            <div className="tv-qty" role="group" aria-label="Nombre de menus">
+              <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Un de moins" disabled={qty <= 1}>−</button>
               <span aria-live="polite">{qty}</span>
-              <button type="button" onClick={() => setQty((q) => Math.min(9, q + 1))} aria-label="One more" disabled={qty >= 9}>+</button>
+              <button type="button" onClick={() => setQty((q) => Math.min(9, q + 1))} aria-label="Un de plus" disabled={qty >= 9}>+</button>
             </div>
             <button type="button" className="tv-cta" onClick={addDish} aria-live="polite">
-              {added ? "Added to your order ✓" : <>Add to order · {money(dish.price * qty)}</>}
+              {added ? "Ajouté à votre table ✓" : <>{qty > 1 ? `${qty} menus` : "1 menu"} · {money(dish.price * qty)}</>}
             </button>
           </div>
+          ) : (
+          <div className="tv-buy">
+            <a className="tv-cta" href="#menu" onClick={() => setOpen(false)}>Choisir mon poisson <i aria-hidden>→</i></a>
+          </div>
+          )}
         </div>
         </aside>
         </div>

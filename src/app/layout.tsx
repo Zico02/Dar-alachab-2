@@ -6,15 +6,15 @@ const sans = DM_Sans({ subsets: ["latin"], variable: "--font-sans", display: "sw
 const serif = Fraunces({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "TAVOLA — open kitchen, Lisbon",
-  description: "A restaurant site built round a table: a menu you turn like a lazy Susan, a table you set yourself by tapping dishes, the wine list and reservations. Built from the SmartDuke Studio prompt.",
+  title: "Dar Al Achab | Restaurant de poisson à Rabat",
+  description: "Restaurant Dar Al Achab — cuisine marocaine traditionnelle de la mer à Rabat. Menu complet à 200 DH : soupe de poisson, tajine aux épinards, poisson grillé au feu de bois, dessert et jus maison.",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#2b1410" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#241a0c" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+    <html lang="fr" className={`${sans.variable} ${serif.variable}`}>
       <body>{children}</body>
     </html>
   );

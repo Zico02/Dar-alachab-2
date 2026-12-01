@@ -1,33 +1,31 @@
 "use client";
 
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { BRAND, DISHES, FOOTER, INGREDIENTS, KITCHEN, MARKET, MENU, NAV, VISIT, WINE } from "../../config";
+import { ASSETS, DISHES, DISH_DIR, FOOTER, INGREDIENTS, KITCHEN, MARKET, MENU, NAV, REVIEWS, VISIT, money } from "../../config";
 import { MAX_EACH, addToOrder, clearOrder, lineInfo, orderCount, orderTotal, takeFromOrder, useOrder } from "./order";
 import { showDish } from "./front";
 
 /**
- * Everything below the table: the kitchen, the menu with a table of
- * your own, the cellar, a reservation and the footer. The words come
+ * Everything below the table: the house, the menu with a table of
+ * your own, the reviews, a reservation and the footer. The words come
  * from config.ts; the classes all start with tx- (see globals.css).
  */
 
-const BASE = "https://studio.smartduke.com/demo/tavola";
-const money = (n: number) => `${BRAND.currency}${n}`;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const rad = (d: number) => (d * Math.PI) / 180;
-const items = (n: number) => `${n} ${n === 1 ? "item" : "items"}`;
+const items = (n: number) => `${n} ${n === 1 ? "menu" : "menus"}`;
 
 /** "*words*" in config text are set in italic */
 function stars(text: string): ReactNode {
   return text.split(/\*([^*]+)\*/).map((part, i) => (i % 2 ? <em key={i}>{part}</em> : <Fragment key={i}>{part}</Fragment>));
 }
 
-/** a picture from /dishes; until the file loads, a plain bowl with the first letter */
+/** a picture from /dishes; with no file, or until it loads, a plain bowl with the first letter */
 function Plate({ file, name }: { file: string; name: string }) {
   const [broken, setBroken] = useState(false);
-  if (broken) return <span className="tx-bowl" aria-hidden>{name[0]}</span>;
+  if (broken || !file) return <span className="tx-bowl" aria-hidden>{name[0]}</span>;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`${BASE}/dishes/${file}`} alt="" draggable={false} onError={() => setBroken(true)} />;
+  return <img src={`${DISH_DIR}/${file}`} alt="" draggable={false} onError={() => setBroken(true)} />;
 }
 
 /** a sum that runs to its new value instead of jumping */
@@ -75,10 +73,10 @@ function Kitchen() {
 
   const market = MARKET.items.map((m) => ({ ...INGREDIENTS[m.ing], from: m.from }));
   return (
-    <section id="kitchen" className="tx-kitchen" ref={ref} style={{ ["--p" as string]: 0 }}>
+    <section id={KITCHEN.id} className="tx-kitchen" ref={ref} style={{ ["--p" as string]: 0 }}>
       {KITCHEN.cutouts.map((ing, i) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={i} className={`tx-drift tx-drift-${i + 1}`} src={`${BASE}/ing/${INGREDIENTS[ing].file}`} alt="" aria-hidden="true" draggable={false} />
+        <img key={i} className={`tx-drift tx-drift-${i + 1}`} src={`${ASSETS}/ing/${INGREDIENTS[ing].file}`} alt="" aria-hidden="true" draggable={false} />
       ))}
       <div className="tx-wrap">
         <p className="tx-eyebrow" data-rv><i />{KITCHEN.eyebrow}</p>
@@ -98,7 +96,7 @@ function Kitchen() {
             {[...market, ...market].map((m, i) => (
               <li key={i} aria-hidden={i >= market.length ? true : undefined}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`${BASE}/ing/${m.file}`} alt="" draggable={false} />
+                <img src={`${ASSETS}/ing/${m.file}`} alt="" draggable={false} />
                 <b>{m.name}</b><span>{m.from}</span>
               </li>
             ))}
@@ -149,17 +147,20 @@ function seating(n: number, top: number) {
 /** the courses: the dishes grouped as they come, then the sides and drinks */
 const COURSES = (() => {
   const out: { course: string; items: { key: string; dish?: number; name: string; line: string; price: number; file: string }[] }[] = [];
+  const group = (course: string) => {
+    let c = out.find((x) => x.course === course);
+    if (!c) out.push((c = { course, items: [] }));
+    return c;
+  };
   DISHES.forEach((d, i) => {
-    let c = out.find((x) => x.course === d.course);
-    if (!c) out.push((c = { course: d.course, items: [] }));
-    c.items.push({ key: `d${i}`, dish: i, name: d.name.join(" "), line: d.line, price: d.price, file: d.file });
+    group(d.course).items.push({ key: `d${i}`, dish: i, name: d.name.join(" "), line: d.line, price: d.price, file: d.file });
   });
   let j = 0;
-  for (const g of MENU.more) out.push({ course: g.course, items: g.items.map((s) => ({ key: `s${j++}`, name: s.name, line: s.line, price: s.price, file: s.file })) });
+  for (const g of MENU.more) group(g.course).items.push(...g.items.map((s) => ({ key: `s${j++}`, name: s.name, line: s.line, price: s.price, file: s.file })));
   return out;
 })();
 
-/** a ticket number for the kitchen */
+/** a table number */
 const orderNumber = () => 10 + Math.floor(Math.random() * 90);
 
 function Menu() {
@@ -182,10 +183,12 @@ function Menu() {
   useEffect(() => {
     const img = new Image();
     img.onerror = () => setPhoto(false);
-    img.src = `${BASE}/${t.image}`;
+    img.src = `${ASSETS}/${t.image}`;
   }, [t.image]);
 
   const add = (key: string, dishIndex: number | undefined, from: HTMLElement) => {
+    // a course that comes with the menu is only shown on the table, not ordered
+    if (dishIndex !== undefined && DISHES[dishIndex].price === 0) { setFeatured(dishIndex); showDish(dishIndex); return; }
     flight.current = { key, from: from.getBoundingClientRect() };
     addToOrder(key);
     if (dishIndex !== undefined) { setFeatured(dishIndex); showDish(dishIndex); }
@@ -216,7 +219,6 @@ function Menu() {
     setSent({ no: orderNumber(), count, total });
     setVeil(true);
   };
-  const startAgain = () => { clearOrder(); setVeil(false); };
 
   useEffect(() => {
     if (!veil) return;
@@ -227,7 +229,7 @@ function Menu() {
 
   return (
     <>
-      <section id="menu" className="tx-menu" style={{ ["--floor" as string]: dish.floor, ["--accent" as string]: dish.accent }}>
+      <section id={MENU.id} className="tx-menu" style={{ ["--floor" as string]: dish.floor, ["--accent" as string]: dish.accent }}>
         <div className="tx-wrap tx-menu-grid">
           <div className="tx-menu-head">
             <p className="tx-eyebrow" data-rv><i />{MENU.eyebrow}</p>
@@ -239,7 +241,7 @@ function Menu() {
               <div
                 ref={table}
                 className={`tx-table${lines.length ? "" : " is-empty"}${photo ? " has-photo" : ""}`}
-                style={{ ["--size" as string]: size, ["--photo" as string]: `url(${BASE}/${t.image})`, ["--top" as string]: `${top * 100}%` }}
+                style={{ ["--size" as string]: size, ["--photo" as string]: `url(${ASSETS}/${t.image})`, ["--top" as string]: `${top * 100}%` }}
               >
                 <div className="tx-table-cloth">
                   <svg viewBox="0 0 200 200" aria-hidden="true">
@@ -253,7 +255,7 @@ function Menu() {
                   return (
                     <button
                       key={l.key} type="button" className="tx-seat" data-key={l.key}
-                      aria-label={`Take one ${info.name} off your table`}
+                      aria-label={`Retirer un ${info.name} de votre table`}
                       style={spots[i]}
                       onClick={() => takeFromOrder(l.key)}
                     >
@@ -264,7 +266,7 @@ function Menu() {
                 })}
               </div>
 
-              <div className="tx-slip" aria-label="Your order">
+              <div className="tx-slip" aria-label="Votre table">
                 <p className="tx-slip-head">
                   <b>{t.title}</b><span>{items(count)}</span>
                   {lines.length > 0 && <button type="button" className="tx-clear" onClick={clearOrder}>{t.clear}</button>}
@@ -276,7 +278,7 @@ function Menu() {
                       return (
                         <li key={l.key}>
                           <span>{info.name}{l.qty > 1 && <i> ×{l.qty}</i>}</span>
-                          <button type="button" aria-label={`One fewer ${info.name}`} onClick={() => takeFromOrder(l.key)}>−</button>
+                          <button type="button" aria-label={`Un ${info.name} de moins`} onClick={() => takeFromOrder(l.key)}>−</button>
                           <b>{money(info.price * l.qty)}</b>
                         </li>
                       );
@@ -296,20 +298,21 @@ function Menu() {
                 <ul>
                   {c.items.map((it) => {
                     const q = qtyOf(it.key);
+                    const inc = it.price === 0;
                     return (
                       <li key={it.key}>
                         <button
                           type="button"
                           className={it.dish === undefined ? undefined : it.dish === featured ? "is-on" : ""}
-                          aria-label={`Add ${it.name} to your table, ${money(it.price)}`}
+                          aria-label={inc ? `${it.name}, ${MENU.included.toLowerCase()} dans le menu` : `Ajouter un menu ${it.name} à votre table, ${money(it.price)}`}
                           disabled={q >= MAX_EACH}
                           onClick={(e) => add(it.key, it.dish, e.currentTarget.querySelector(".tx-thumb") as HTMLElement)}
                         >
                           <span className="tx-thumb"><Plate file={it.file} name={it.name} />{q > 0 && <b>{q}</b>}</span>
                           <span className="tx-dish"><b>{it.name}</b><span>{it.line}</span></span>
                           <span className="tx-dots" aria-hidden="true" />
-                          <span className="tx-price">{money(it.price)}</span>
-                          <span className="tx-plus" aria-hidden="true">+</span>
+                          <span className="tx-price">{inc ? MENU.included : money(it.price)}</span>
+                          <span className={`tx-plus${inc ? " is-included" : ""}`} aria-hidden="true">{inc ? "✓" : "+"}</span>
                         </button>
                       </li>
                     );
@@ -323,13 +326,13 @@ function Menu() {
       </section>
 
       <div className={`tx-veil${veil ? " is-on" : ""}`} aria-hidden={!veil} onClick={(e) => { if (e.target === e.currentTarget) setVeil(false); }}>
-        <div className="tx-sent" role="dialog" aria-modal="true" aria-label="Order sent">
-          <p className="tx-sent-eye">Order n° {sent?.no ?? 0}</p>
-          <h2>In the <em>kitchen.</em></h2>
+        <div className="tx-sent" role="dialog" aria-modal="true" aria-label="Votre table">
+          <p className="tx-sent-eye">Table n° {sent?.no ?? 0}</p>
+          <h2>Votre table est <em>prête.</em></h2>
           <p>{items(sent?.count ?? 0)}, {money(sent?.total ?? 0)}. {t.sent}</p>
           <div>
-            <button type="button" className="tx-send" tabIndex={veil ? 0 : -1} onClick={startAgain}>Start a new order</button>
-            <button type="button" className="tx-link" tabIndex={veil ? 0 : -1} onClick={() => setVeil(false)}>Close</button>
+            <a className="tx-send" href={`#${VISIT.id}`} tabIndex={veil ? 0 : -1} onClick={() => setVeil(false)}>Réserver une table</a>
+            <button type="button" className="tx-link" tabIndex={veil ? 0 : -1} onClick={() => setVeil(false)}>Fermer</button>
           </div>
         </div>
       </div>
@@ -337,39 +340,34 @@ function Menu() {
   );
 }
 
-/* ── the cellar ───────────────────────────────────────────────────── */
+/* ── the reviews ──────────────────────────────────────────────────── */
 
-function Wine() {
+function Reviews() {
   return (
-    <section id="wine" className="tx-wine">
+    <section id={REVIEWS.id} className="tx-wine">
       <div className="tx-wrap">
         <div className="tx-wine-head">
           <div>
-            <p className="tx-eyebrow" data-rv><i />{WINE.eyebrow}</p>
-            <h2 className="tx-statement tx-statement-s" data-rv>{stars(WINE.title)}</h2>
+            <p className="tx-eyebrow" data-rv><i />{REVIEWS.eyebrow}</p>
+            <h2 className="tx-statement tx-statement-s" data-rv>{stars(REVIEWS.title)}</h2>
           </div>
-          <p className="tx-text" data-rv>{WINE.text}</p>
+          <p className="tx-text" data-rv>{REVIEWS.text}</p>
         </div>
-        <div className="tx-wine-table" role="table" aria-label="Wine list">
-          <div className="tx-wine-row tx-wine-cols" role="row">
-            <span role="columnheader">Wine</span><span role="columnheader">Pour it with</span>
-            <span role="columnheader">Glass</span><span role="columnheader">Bottle</span>
-          </div>
-          {WINE.list.map((w) => {
-            const d = DISHES[w.with];
+        <ul className="tx-wine-table tx-reviews" aria-label="Avis de nos clients">
+          {REVIEWS.list.map((r) => {
+            const d = DISHES[r.with];
             return (
-              <div className="tx-wine-row" role="row" data-rv key={w.name}>
-                <span role="cell" className="tx-wine-name"><b>{w.name}</b><span>{w.kind} · {w.from}</span></span>
-                <span role="cell" className="tx-wine-with">
+              <li className="tx-wine-row tx-review" data-rv key={r.name}>
+                <span className="tx-wine-name"><b>{r.name}</b><span aria-label={`${r.stars} étoiles sur 5`}>{"★".repeat(r.stars)}</span></span>
+                <span className="tx-wine-with">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`${BASE}/dishes/${d.file}`} alt="" draggable={false} />{d.name.join(" ")}
+                  <img src={`${DISH_DIR}/${d.file}`} alt="" draggable={false} />
+                  <q>{r.text}</q>
                 </span>
-                <span role="cell">{money(w.glass)}</span>
-                <span role="cell">{money(w.bottle)}</span>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       </div>
     </section>
   );
@@ -377,7 +375,7 @@ function Wine() {
 
 /* ── a table ──────────────────────────────────────────────────────── */
 
-const WORDS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const WORDS = ["un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze"];
 const noSubscribe = () => () => {};
 const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
@@ -389,66 +387,68 @@ function Visit() {
   const [picked, setDay] = useState("");
   const day = picked || today;
   const [held, setHeld] = useState<string | null>(null);
+  const dateOf = (iso: string) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); };
+  const closed = day !== "" && VISIT.closedDays.includes(dateOf(day).getDay());
 
   const hold = (e: React.FormEvent) => {
     e.preventDefault();
-    const [y, m, d] = day.split("-").map(Number);
-    const when = new Date(y, m - 1, d).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
-    setHeld(`${guests} ${guests === 1 ? "guest" : "guests"}, ${when} at ${time}. We will write to confirm.`);
+    if (closed) return;
+    const when = dateOf(day).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+    setHeld(`${guests} ${guests === 1 ? "personne" : "personnes"}, ${when} à ${time.replace(":", " h ")}. ${VISIT.text.split(".")[0]}.`);
   };
 
   const plate = DISHES[VISIT.plate];
   return (
-    <section id="visit" className="tx-visit">
+    <section id={VISIT.id} className="tx-visit">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="tx-visit-plate" src={`${BASE}/dishes/${plate.file}`} alt="" aria-hidden="true" draggable={false} />
+      <img className="tx-visit-plate" src={`${DISH_DIR}/${plate.file}`} alt="" aria-hidden="true" draggable={false} />
       <div className="tx-wrap tx-visit-grid">
         <div>
           <p className="tx-eyebrow" data-rv><i />{VISIT.eyebrow}</p>
           <h2 className="tx-statement tx-statement-s" data-rv>{VISIT.title} <em>{WORDS[guests - 1] ?? guests}.</em></h2>
           {held ? (
             <div className="tx-held" role="status">
-              <p className="tx-held-big">Held.</p>
+              <p className="tx-held-big">Noté.</p>
               <p>{held}</p>
-              <button type="button" className="tx-link" onClick={() => setHeld(null)}>Change it</button>
+              <button type="button" className="tx-link" onClick={() => setHeld(null)}>Modifier</button>
             </div>
           ) : (
             <form className="tx-form" data-rv onSubmit={hold}>
               <div className="tx-field">
-                <span id="tx-guests">Guests</span>
+                <span id="tx-guests">Personnes</span>
                 <div className="tx-step" role="group" aria-labelledby="tx-guests">
-                  <button type="button" aria-label="One fewer" disabled={guests <= 1} onClick={() => setGuests((g) => Math.max(1, g - 1))}>−</button>
+                  <button type="button" aria-label="Une de moins" disabled={guests <= 1} onClick={() => setGuests((g) => Math.max(1, g - 1))}>−</button>
                   <output>{guests}</output>
-                  <button type="button" aria-label="One more" disabled={guests >= VISIT.maxGuests} onClick={() => setGuests((g) => Math.min(VISIT.maxGuests, g + 1))}>+</button>
+                  <button type="button" aria-label="Une de plus" disabled={guests >= VISIT.maxGuests} onClick={() => setGuests((g) => Math.min(VISIT.maxGuests, g + 1))}>+</button>
                 </div>
               </div>
               <label className="tx-field">
-                <span>Day</span>
-                <input type="date" required value={day} min={today || undefined} onChange={(e) => setDay(e.target.value)} />
+                <span>Jour</span>
+                <input type="date" required value={day} min={today || undefined} aria-invalid={closed} onChange={(e) => setDay(e.target.value)} />
+                {closed && <em className="tx-closed" role="alert">{VISIT.closedNote}</em>}
               </label>
               <div className="tx-field tx-field-wide">
-                <span id="tx-time">Time</span>
+                <span id="tx-time">Heure</span>
                 <div className="tx-times" role="group" aria-labelledby="tx-time">
                   {VISIT.times.map((t) => <button key={t} type="button" aria-pressed={t === time} onClick={() => setTime(t)}>{t}</button>)}
                 </div>
               </div>
-              <label className="tx-field"><span>Name</span><input type="text" required autoComplete="name" placeholder="Your name" /></label>
-              <label className="tx-field"><span>Email</span><input type="email" required autoComplete="email" placeholder="you@example.com" /></label>
+              <label className="tx-field"><span>Nom</span><input type="text" required autoComplete="name" placeholder="Votre nom" /></label>
+              <label className="tx-field"><span>Téléphone</span><input type="tel" required autoComplete="tel" placeholder="06 00 00 00 00" /></label>
               <div className="tx-field-wide tx-form-foot">
-                <button type="submit" className="tx-go">Hold my table <i aria-hidden="true">→</i></button>
+                <button type="submit" className="tx-go" disabled={closed}>Réserver ma table <i aria-hidden="true">→</i></button>
                 <p>{VISIT.text}</p>
               </div>
             </form>
           )}
         </div>
         <div className="tx-find" data-rv>
-          <h3>Hours</h3>
+          <h3>Horaires</h3>
           <ul>{VISIT.hours.map((h) => <li key={h.days}><span>{h.days}</span><span>{h.open}</span></li>)}</ul>
-          <h3>Find us</h3>
+          <h3>Nous trouver</h3>
           <address>
-            {VISIT.address.map((a) => <span key={a}>{a}</span>)}
-            <a href={`tel:${VISIT.phone.replace(/\s/g, "")}`}>{VISIT.phone}</a>
-            <a href={`mailto:${VISIT.email}`}>{VISIT.email}</a>
+            <a href={VISIT.map} target="_blank" rel="noopener noreferrer">{VISIT.address.map((a) => <span key={a}>{a}</span>)}</a>
+            {VISIT.phones.map((p) => <a key={p} href={`tel:${p.replace(/\s/g, "")}`}>{p}</a>)}
           </address>
         </div>
       </div>
@@ -463,11 +463,11 @@ function Footer() {
     <footer className="tx-foot">
       <div className="tx-wrap">
         <div className="tx-foot-row">
-          <nav aria-label="Sections">{NAV.map((n) => <a key={n} href={`#${n.toLowerCase()}`}>{n}</a>)}</nav>
-          <nav aria-label="More">{FOOTER.links.map((l) => <a key={l} href="#">{l}</a>)}</nav>
+          <nav aria-label="Sections">{NAV.map((n) => <a key={n.id} href={`#${n.id}`}>{n.label}</a>)}</nav>
+          <nav aria-label="Ailleurs">{FOOTER.links.map((l) => <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>)}</nav>
         </div>
-        <p className="tx-foot-mark" aria-hidden="true">{BRAND.name}</p>
-        <div className="tx-foot-row tx-foot-small"><span>{FOOTER.small}</span><span>{BRAND.tagline}</span></div>
+        <p className="tx-foot-mark" aria-hidden="true">{FOOTER.mark}</p>
+        <div className="tx-foot-row tx-foot-small"><span>{FOOTER.small}</span><span>{VISIT.address.join(" ")}</span></div>
       </div>
     </footer>
   );
@@ -485,7 +485,7 @@ export function Sections() {
     }, { threshold: 0.12 });
     const watch = (n: ParentNode) => n.querySelectorAll("[data-rv]:not(.is-in)").forEach((x) => io.observe(x));
     watch(el);
-    // parts that come back later (the reservation form after "Change it") are revealed too
+    // parts that come back later (the reservation form after "Modifier") are revealed too
     const mo = new MutationObserver((ms) => {
       for (const m of ms) m.addedNodes.forEach((n) => {
         if (!(n instanceof Element)) return;
@@ -501,7 +501,7 @@ export function Sections() {
     <div className="tx" ref={root}>
       <Kitchen />
       <Menu />
-      <Wine />
+      <Reviews />
       <Visit />
       <Footer />
     </div>

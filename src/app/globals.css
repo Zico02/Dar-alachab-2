@@ -471,3 +471,51 @@ a.tv-cta, a.tx-send { text-decoration: none; }
 @media (max-width: 760px) {
   .tv-brand { font-size: 17px; letter-spacing: 0.12em; white-space: nowrap; }
 }
+
+/* one menu: the line under the title, and "1 par menu" on the fish heading */
+.tx-menu-lead { margin-top: 18px; }
+.tx-pick { margin-left: 12px; padding: 2px 8px; border: 1px solid currentColor; border-radius: 99px; letter-spacing: 0.14em; }
+
+/* one fish for the table, and the people at it */
+.tx-slip-guests { display: flex; align-items: center; gap: 12px; padding: 10px 0 8px; font-size: 14px; }
+.tx-slip-guests > span { flex: 1; }
+.tx-slip-guests i { font-style: normal; opacity: 0.6; font-variant-numeric: tabular-nums; }
+.tx-slip-guests .tx-step { display: flex; align-items: center; gap: 10px; width: auto; height: auto; padding: 0; border: 0; }
+.tx-slip-guests .tx-step button { width: 26px; height: 26px; padding: 0; border: 1px solid rgba(43, 20, 16, 0.3); border-radius: 50%; background: none; color: inherit; font-size: 15px; line-height: 1; cursor: pointer; }
+.tx-slip-guests .tx-step button:hover:not(:disabled) { background: #2b1410; color: #f7efe4; }
+.tx-slip-guests .tx-step button:disabled { opacity: 0.3; cursor: default; }
+.tx-slip-guests output { min-width: 14px; text-align: center; font-variant-numeric: tabular-nums; }
+.tx-plus.is-chosen { background: var(--accent); border-color: var(--accent); color: #17100a; }
+.tx-bill { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-top: 1px solid color-mix(in srgb, var(--cream) 18%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--cream) 18%, transparent); font-size: 15px; }
+.tx-bill span { opacity: 0.85; }
+.tx-bill a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.tx-bill b { font-family: var(--font-serif), Georgia, serif; font-size: 30px; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 1000px) {
+  .tx-slip-guests { grid-column: 1; padding: 2px 0; }
+  .tx-slip-guests > span, .tx-slip-guests i { display: none; }
+  .tx-slip-guests { grid-column: 1; grid-row: 1 / span 2; justify-self: end; }
+  .tx-slip .tx-send { grid-column: 1 / -1; grid-row: 3; width: 100%; height: 42px; margin-top: 8px; }
+  .tx-slip, .tx-table.has-photo + .tx-slip { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 12px 12px 16px; }
+  .tx-slip-guests { grid-column: 2; }
+  .tx-slip-head { min-width: 0; letter-spacing: 0.1em; }
+  .tx-slip-head span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+}
+.tv-buy-note { font-size: 13px; opacity: 0.7; white-space: nowrap; }
+.tv-cta[aria-pressed="true"] { background: var(--accent); color: #17100a; }
+
+/* the logo beside the name */
+.tv-brand { display: flex; align-items: center; gap: 12px; }
+.tv-brand b { font-weight: 400; }
+.tv-logo { flex: none; width: 46px; height: 46px; border-radius: 50%; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+@media (max-width: 759px) { .tv-brand { gap: 9px; } .tv-logo { width: 34px; height: 34px; } }
+
+/* the printed menu under the courses */
+.tx-card { margin: 44px 0 0; }
+.tx-card a { display: block; max-width: 460px; }
+.tx-card img { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.75); rotate: -1.5deg; transition: rotate 0.6s var(--ease), scale 0.6s var(--ease); }
+@media (hover: hover) { .tx-card a:hover img { rotate: 0deg; scale: 1.02; } }
+.tx-card figcaption { margin-top: 18px; font-size: 13px; opacity: 0.65; }
+
+/* the map under the address */
+.tx-map { display: block; width: 100%; height: 260px; margin-top: 26px; border: 0; border-radius: 14px; }
+.tv-brand b { white-space: nowrap; }

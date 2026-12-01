@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ASSETS, BRAND, DISHES, DISH_DIR, INGREDIENTS, MENU_PRICE, NAV, SCATTER, money } from "../../config";
-import { addToOrder, orderCount, useOrder } from "./order";
+import { chooseFish, people, useOrder } from "./order";
 import { onShowDish } from "./front";
 
 /**
@@ -30,8 +30,10 @@ import { onShowDish } from "./front";
 const N = DISHES.length;
 const STEP = 360 / N;          // degrees between plates
 const TABLE = 2000;            // table diameter, in table units
-const RING = 700;              // plates sit this far from the middle
-const PLATE = 460;             // plate diameter
+// with more than 8 dishes the plates move out a little and shrink, so even the
+// bigger plate at the front never touches its neighbours
+const RING = N > 8 ? 760 : 700; // plates sit this far from the middle
+const PLATE = Math.min(460, Math.floor((2 * Math.PI * RING) / N / 1.15)); // plate diameter
 const GROW = 0.25;             // the plate at the front is this much bigger
 const AUTOPLAY_MS = 5200;
 const IDLE_BEFORE_AUTOPLAY_MS = 8000;
@@ -86,9 +88,9 @@ export function Table() {
   const [active, setActive] = useState(0);
   const [previous, setPrevious] = useState(-1);
   const [open, setOpen] = useState(false);
-  const [qty, setQty] = useState(1);
-  const order = orderCount(useOrder());
-  const [added, setAdded] = useState(false);
+  const { fish, guests } = useOrder();
+  // the badge on "Ma table": how many people, once a fish is chosen
+  const order = fish === null ? 0 : guests;
   const activeRef = useRef(0);
 
   const goTo = useCallback((target: number) => { rail.current.target = target; rail.current.lastTouch = performance.now(); }, []);
@@ -279,17 +281,10 @@ export function Table() {
     return () => { window.clearTimeout(t); window.removeEventListener("keydown", esc); };
   }, [open]);
 
-  // a different dish starts again at one portion
-  useEffect(() => { setQty(1); }, [active]);
-
   const dish = DISHES[active];
-  // a course that comes with the menu cannot be ordered alone: only the fish is chosen
-  const choice = dish.price > 0;
-  const addDish = () => {
-    addToOrder(`d${active}`, qty);
-    setAdded(true);
-    window.setTimeout(() => setAdded(false), 1800);
-  };
+  // every course comes with the menu: only the fish is chosen, one per menu
+  const choice = !!dish.choice;
+  const chosen = choice && fish === active;
 
   return (
     <section
@@ -329,7 +324,7 @@ export function Table() {
               <button
                 key={d.file} type="button" className="tv-plate"
                 ref={(n) => { plates.current[i] = n; }}
-                style={{ left: TABLE / 2 + RING * Math.cos(rad(i * STEP)), top: TABLE / 2 + RING * Math.sin(rad(i * STEP)) }}
+                style={{ left: TABLE / 2 + RING * Math.cos(rad(i * STEP)), top: TABLE / 2 + RING * Math.sin(rad(i * STEP)), width: PLATE, height: PLATE }}
                 onClick={(e) => {
                   if (stage.current?.dataset.dragged) { e.preventDefault(); return; }
                   if (i === active) setOpen((o) => !o); else if (!open) goToDish(i);
@@ -374,9 +369,13 @@ export function Table() {
       </div>
 
       <header className="tv-nav">
-        <a href="#" className="tv-brand" aria-label={`${BRAND.name}, accueil`}>{BRAND.name}<span>{BRAND.tagline}</span></a>
+        <a href="#" className="tv-brand" aria-label={`${BRAND.name}, accueil`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="tv-logo" src={BRAND.logo} alt="" width={46} height={46} draggable={false} />
+          <b>{BRAND.name}<span>{BRAND.tagline}</span></b>
+        </a>
         <nav aria-label="Principal">{NAV.map((n) => <a key={n.id} href={`#${n.id}`}>{n.label}</a>)}</nav>
-        <a href="#menu" className="tv-order" aria-label={`Votre table, ${order} menus`}>Ma table <span key={order}>{order}</span></a>
+        <a href="#menu" className="tv-order" aria-label={`Votre table, ${people(order)}`}>Ma table <span key={order}>{order}</span></a>
       </header>
 
       <a href="#maison" className="tv-more">La maison, les avis, une table <i aria-hidden="true">↓</i></a>
@@ -399,7 +398,7 @@ export function Table() {
         <div className="tv-summary" key={`s${active}`}>
           <p className="tv-line">{dish.line}</p>
           <div className="tv-row">
-            <b className="tv-price">{money(MENU_PRICE)}<small>{choice ? "le menu, avec ce poisson" : "compris dans le menu"}</small></b>
+            <b className="tv-price">{money(MENU_PRICE)}<small>{choice ? "le menu complet · un poisson au choix" : "le menu complet · compris"}</small></b>
             <button type="button" className="tv-cta" onClick={() => setOpen(true)}>Voir le plat <i aria-hidden>→</i></button>
           </div>
         </div>
@@ -419,7 +418,7 @@ export function Table() {
         <button type="button" ref={closeBtn} className="tv-back" onClick={() => setOpen(false)}><i aria-hidden>←</i> Retour à la table</button>
         <div className="tv-detail-in" key={dish.file}>
           {/* on a phone the big name is hidden behind the sheet, so the sheet carries it */}
-          <p className="tv-detail-name">{dish.name.join(" ")} <b>{choice ? money(MENU_PRICE) : "Compris"}</b></p>
+          <p className="tv-detail-name">{dish.name.join(" ")} <b>{choice ? "Au choix" : "Compris"}</b></p>
           <p className="tv-line">{dish.line}</p>
           <h2>Dans l&apos;assiette</h2>
           <ul>
@@ -431,14 +430,10 @@ export function Table() {
           </dl>
           {choice ? (
           <div className="tv-buy">
-            <div className="tv-qty" role="group" aria-label="Nombre de menus">
-              <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Un de moins" disabled={qty <= 1}>−</button>
-              <span aria-live="polite">{qty}</span>
-              <button type="button" onClick={() => setQty((q) => Math.min(9, q + 1))} aria-label="Un de plus" disabled={qty >= 9}>+</button>
-            </div>
-            <button type="button" className="tv-cta" onClick={addDish} aria-live="polite">
-              {added ? "Ajouté à votre table ✓" : <>{qty > 1 ? `${qty} menus` : "1 menu"} · {money(dish.price * qty)}</>}
+            <button type="button" className="tv-cta" onClick={() => chooseFish(active)} aria-live="polite" aria-pressed={chosen}>
+              {chosen ? "Votre poisson ✓" : <>Choisir ce poisson <i aria-hidden>→</i></>}
             </button>
+            <span className="tv-buy-note">{money(MENU_PRICE)} par personne</span>
           </div>
           ) : (
           <div className="tv-buy">

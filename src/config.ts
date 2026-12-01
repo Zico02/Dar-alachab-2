@@ -21,9 +21,14 @@ export const BRAND = {
   /** the words stitched in a ring at the middle of the table */
   ring: "DAR AL ACHAB · POISSON AU FEU DE BOIS · RABAT · DAR AL ACHAB · BSSAHA · ",
   currency: "DH",
+  /** the round emblem beside the name in the top bar (in /public) */
+  logo: "/logo.webp",
 };
 
-/** one fixed menu: every course on the table is included in it */
+/**
+ * One fixed menu at this price, per person: every course on the table
+ * comes with it, and the guest picks one of the fish (`choice: true`).
+ */
 export const MENU_PRICE = 200;
 
 export const money = (n: number) => `${n} ${BRAND.currency}`;
@@ -61,11 +66,10 @@ export type Dish = {
   name: [string, string];
   line: string;
   /**
-   * 0: included in the menu, it cannot be ordered on its own.
-   * More than 0: a choice of fish; adding it to the table adds one
-   * full menu built round that fish.
+   * true for the fish: the guest picks one per menu. Every other course
+   * comes with every menu and is not chosen.
    */
-  price: number;
+  choice?: boolean;
   /** tablecloth tint and floor colour while this dish is at the front */
   linen: string;
   floor: string;
@@ -78,54 +82,72 @@ export type Dish = {
 };
 
 export const DISHES: Dish[] = [
-  { file: "dish-01.webp", course: "Pour commencer", name: ["Olives,", "pain & harissa"], price: 0,
-    line: "Olives marinées, fruits secs grillés, pain marocain chaud et harissa maison.",
+  { file: "dish-01.webp", course: "Pour commencer", name: ["Olives", "& fruits secs"],
+    line: "Olives marinées et fruits secs grillés, sur la table dès votre arrivée.",
     linen: "#efe3cf", floor: "#241a0c", accent: "#c9a227",
     ingredients: ["walnut", "chilli", "garlic", "basil"],
-    onThePlate: ["Olives noires et vertes", "Fruits secs grillés", "Pain marocain du four", "Harissa maison"],
+    onThePlate: ["Olives noires et vertes", "Amandes grillées", "Cacahuètes", "Huile d'olive"],
+    allergens: "Fruits à coque, arachides", pairing: "Pain chaud et harissa" },
+  { file: "dish-10.webp", course: "Pour commencer", name: ["Pain chaud,", "harissa maison"],
+    line: "Le pain marocain du four, la harissa maison et la soupe : la table est servie.",
+    linen: "#f1e2c8", floor: "#2a1a0a", accent: "#d9772c",
+    ingredients: ["chilli", "garlic", "walnut", "basil"],
+    onThePlate: ["Pain marocain du four", "Harissa maison", "Olives et fruits secs", "Soupe de poisson"],
     allergens: "Gluten, fruits à coque", pairing: "Jus maison à volonté" },
-  { file: "dish-02.webp", course: "L'entrée", name: ["Soupe", "de poisson"], price: 0,
+  { file: "dish-02.webp", course: "L'entrée", name: ["Soupe", "de poisson"],
     line: "À l'orge naturelle, au maïs et au millet, avec du requin et de la lotte.",
     linen: "#f3e7c6", floor: "#2a1f07", accent: "#e0b43a",
     ingredients: ["garlic", "lemon", "chilli", "basil"],
     onThePlate: ["Orge naturelle", "Maïs et millet", "Requin et lotte", "Épices douces"],
     allergens: "Poisson, gluten", pairing: "Pain marocain chaud" },
-  { file: "dish-03.webp", course: "Le plat", name: ["Tajine", "aux épinards"], price: 0,
+  { file: "dish-03.webp", course: "Le plat", name: ["Tajine", "aux épinards"],
     line: "Épinards fondants, lotte, calamars et requin, servis dans la terre cuite.",
     linen: "#e3e8d4", floor: "#141f0f", accent: "#8fb23a",
     ingredients: ["basil", "garlic", "lemon", "chilli"],
     onThePlate: ["Épinards", "Lotte", "Calamars", "Requin"],
     allergens: "Poisson, mollusques", pairing: "Jus maison à volonté" },
-  { file: "dish-04.webp", course: "Poisson au choix", name: ["Loup de mer,", "au charbon"], price: MENU_PRICE,
+  { file: "dish-04.webp", course: "Poisson au choix", name: ["Loup (bar),", "au charbon"], choice: true,
     line: "Le bar entier, grillé sur charbon de bois naturel, avec des brochettes de requin.",
     linen: "#f2dccb", floor: "#2c160d", accent: "#e2622c",
     ingredients: ["lemon", "rosemary", "garlic", "chilli"],
     onThePlate: ["Loup (bar) entier", "Brochettes de requin aux épices", "Farce aux herbes", "Citron"],
     allergens: "Poisson", pairing: "Jus maison à volonté" },
-  { file: "dish-05.webp", course: "Poisson au choix", name: ["Sole", "grillée"], price: MENU_PRICE,
+  { file: "dish-09.webp", course: "Poisson au choix", name: ["Dorade,", "grillée entière"], choice: true,
+    line: "La dorade entière, farcie aux herbes et grillée sur la braise, avec des brochettes de requin.",
+    linen: "#f4e4c4", floor: "#2a1c08", accent: "#d9a13a",
+    ingredients: ["lemon", "basil", "garlic", "rosemary"],
+    onThePlate: ["Dorade entière", "Farce aux herbes", "Brochettes de requin", "Citron"],
+    allergens: "Poisson", pairing: "Jus maison à volonté" },
+  { file: "dish-05.webp", course: "Poisson au choix", name: ["Sole", "grillée"], choice: true,
     line: "La sole entière sur la braise, herbes fraîches et citron, à partager.",
     linen: "#e1e8ec", floor: "#0e1a22", accent: "#5f9fc4",
     ingredients: ["lemon", "basil", "garlic", "fennel"],
     onThePlate: ["Sole entière", "Herbes fraîches", "Brochettes de requin", "Citron"],
     allergens: "Poisson", pairing: "Jus maison à volonté" },
-  { file: "dish-06.webp", course: "Poisson au choix", name: ["Saint-Pierre,", "feu de bois"], price: MENU_PRICE,
+  { file: "dish-06.webp", course: "Poisson au choix", name: ["Saint-Pierre,", "feu de bois"], choice: true,
     line: "Grillé entier au feu de bois : une chair blanche, fine et ferme.",
     linen: "#e1ecdd", floor: "#0f211b", accent: "#5fb38a",
     ingredients: ["lemon", "rosemary", "garlic", "orange"],
     onThePlate: ["Saint-Pierre entier", "Brochettes de requin", "Herbes et épices", "Citron"],
     allergens: "Poisson", pairing: "Jus maison à volonté" },
-  { file: "dish-07.webp", course: "À boire", name: ["Jus", "de la maison"], price: 0,
-    line: "Raisins secs, figue et caroube, préparés à la maison et servis à volonté.",
+  { file: "dish-07.webp", course: "À boire", name: ["Tisane", "aux herbes fraîches"],
+    line: "Une infusion d'herbes fraîches du marché, servie chaude en petits verres.",
     linen: "#f6e2c4", floor: "#2b1408", accent: "#e8892c",
-    ingredients: ["orange", "walnut", "mint", "pomegranate"],
+    ingredients: ["mint", "rosemary", "lemon", "basil"],
+    onThePlate: ["Herbes fraîches", "Servie chaude", "En petits verres", "À volonté"],
+    allergens: "Aucun", pairing: "Tout le repas" },
+  { file: "dish-11.webp", course: "À boire", name: ["Jus", "de la maison"],
+    line: "Raisins secs, figue et caroube, préparés à la maison et servis à volonté.",
+    linen: "#efdcdc", floor: "#240b10", accent: "#b8435a",
+    ingredients: ["pomegranate", "walnut", "orange", "raspberry"],
     onThePlate: ["Raisins secs", "Figue", "Caroube", "À volonté"],
     allergens: "Aucun", pairing: "Tout le repas" },
-  { file: "dish-08.webp", course: "Pour finir", name: ["Orge au miel,", "fruits de saison"], price: 0,
+  { file: "dish-08.webp", course: "Pour finir", name: ["Orge au miel,", "fruits de saison"],
     line: "Orge au miel naturel, melon jaune, fruits de saison et fruits secs grillés.",
     linen: "#f2dbe3", floor: "#2b0e1b", accent: "#d94a6a",
     ingredients: ["raspberry", "walnut", "mint", "orange"],
     onThePlate: ["Orge au miel naturel", "Melon jaune", "Fruits de saison", "Fruits secs grillés"],
-    allergens: "Gluten, fruits à coque", pairing: "Jus maison à volonté" },
+    allergens: "Gluten, fruits à coque", pairing: "Tisane aux herbes fraîches" },
 ];
 
 /** Ingredients lying on the cloth between the plates, purely for show. */
@@ -148,7 +170,7 @@ export const KITCHEN = {
   eyebrow: "La maison",
   /** words inside *stars* are set in italic and in the accent colour */
   title: "Le poisson du *marché,* grillé au feu de *bois.*",
-  text: "Dar Al Achab est une maison marocaine de la mer, au cœur de Rabat. Chaque jour, nous choisissons le poisson le plus frais du marché, et le menu raconte la tradition : une soupe, un tajine, un poisson grillé au charbon, un dessert, et des jus maison à volonté.",
+  text: "Dar Al Achab est une maison marocaine de la mer, au cœur de Rabat. Chaque jour, nous choisissons le poisson le plus frais du marché, et le menu raconte la tradition : une soupe, un tajine, un poisson grillé au charbon, un dessert, une tisane aux herbes fraîches et des jus maison à volonté.",
   facts: [
     { n: "200", label: "DH, le menu complet" },
     { n: "4", label: "Poissons au choix" },
@@ -164,7 +186,7 @@ export const MARKET = {
     { ing: "lemon", from: "Sur chaque poisson" },
     { ing: "chilli", from: "Dans la harissa" },
     { ing: "garlic", from: "Dans la marinade" },
-    { ing: "mint", from: "Dans le thé" },
+    { ing: "mint", from: "Dans la tisane" },
     { ing: "walnut", from: "Avec les olives" },
     { ing: "basil", from: "Dans la farce" },
     { ing: "rosemary", from: "Sur la braise" },
@@ -174,14 +196,21 @@ export const MARKET = {
   ] as { ing: IngredientKey; from: string }[],
 };
 
-/** The full menu lists every dish above, grouped by course, then these. */
+/** The menu section lists every dish above, grouped by course. */
 export const MENU = {
   id: "menu",
   eyebrow: "Le menu · 200 DH par personne",
-  title: "Choisissez votre poisson",
-  note: "Tout ce qui est sur la table est compris dans le menu : seul le poisson grillé est à choisir. Signalez-nous vos allergies avant de commander.",
-  /** shown in place of a price for a course that comes with the menu */
+  title: "Un seul menu, votre poisson.",
+  /** the line above the courses */
+  lead: "Un menu complet à 200 DH par personne : tout ce qui suit est servi à chacun. Vous choisissez seulement le poisson grillé.",
+  note: "Choisissez un poisson pour la table et le nombre de personnes : 200 DH par personne. Signalez-nous vos allergies en réservant.",
+  /** beside a course that comes with every menu */
   included: "Compris",
+  /** on the heading of the fish */
+  pick: "1 au choix",
+  /** beside each fish, in place of a price, and beside the one chosen */
+  choose: "Au choix",
+  chosen: "Votre choix",
   /** your table: the round table beside the menu that fills as menus are added */
   table: {
     title: "Votre table",
@@ -196,25 +225,17 @@ export const MENU = {
     image: "table.webp",
     top: 0.85,
     ring: "VOTRE TABLE · BSSAHA · VOTRE TABLE · BSSAHA · ",
-    empty: "Choisissez un poisson pour dresser la table",
-    none: "La table est encore vide.",
-    clear: "Débarrasser",
+    empty: "Choisissez votre poisson pour dresser la table",
+    none: "Poisson à choisir",
+    clear: "Changer",
     send: "Réserver cette table",
     sent: "Réservez ci-dessous ou appelez-nous au 05 37 20 20 37 : votre table vous attend.",
   },
-  /**
-   * More to choose, merged into the course with the same name.
-   * `file` is a cut-out in /public/dishes seen from above; leave it
-   * empty (no photo yet) and a plain bowl is drawn in its place.
-   */
-  more: [
-    {
-      course: "Poisson au choix",
-      items: [
-        { file: "", name: "Turbot grillé", line: "Grillé entier sur charbon de bois naturel.", price: MENU_PRICE },
-      ],
-    },
-  ],
+  /** the printed menu as it lies on our tables, shown under the courses (in /public) */
+  card: {
+    image: "/menu-card.webp", w: 794, h: 949,
+    caption: "La carte, telle qu'elle vous attend sur la table",
+  },
 };
 
 /** Reviews, set like a list: `with` is the position in DISHES of the plate shown beside it. */
@@ -224,9 +245,9 @@ export const REVIEWS = {
   title: "On en parle *encore.*",
   text: "Ce que nos clients retiennent : la fraîcheur du poisson, la générosité et l'accueil de la maison.",
   list: [
-    { name: "Fatima L.", stars: 5, with: 3, text: "Le poisson est incroyablement frais et les portions sont généreuses. Le menu à 200 DH est un excellent rapport qualité-prix !" },
+    { name: "Fatima L.", stars: 5, with: 4, text: "Le poisson est incroyablement frais et les portions sont généreuses. Le menu à 200 DH est un excellent rapport qualité-prix !" },
     { name: "Ahmed M.", stars: 5, with: 0, text: "Service chaleureux et accueillant. L'atmosphère familiale rend chaque visite spéciale. Hautement recommandé !" },
-    { name: "Sara K.", stars: 5, with: 2, text: "Authentique cuisine marocaine de la mer. Les plats sont préparés avec soin et amour. Un vrai régal !" },
+    { name: "Sara K.", stars: 5, with: 3, text: "Authentique cuisine marocaine de la mer. Les plats sont préparés avec soin et amour. Un vrai régal !" },
   ],
 };
 
@@ -246,9 +267,11 @@ export const VISIT = {
   ],
   address: ["34 Avenue Al Alaouiyine", "(Av. Moulay Hassan), Rabat"],
   map: "https://www.google.com/maps/place/Dar+Al+Achab/@34.0213963,-6.8252394,17z/data=!3m1!4b1!4m6!3m5!1s0xda76b502a19d547:0xc8af18a818e37b71!8m2!3d34.0213963!4d-6.8252394!16s%2Fg%2F11jzvdm671",
+  /** the Google Maps view shown under the address */
+  embed: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3307.6157683178285!2d-6.827814024682247!3d34.02139627304507!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xda76b502a19d547%3A0xc8af18a818e37b71!2sDar%20Al%20Achab!5e0!3m2!1sfr!2sma!4v1731780000000!5m2!1sfr!2sma",
   phones: ["05 37 20 20 37", "06 37 20 20 37", "06 37 93 35 02"],
   /** the plate that turns slowly at the edge of this section: a position in DISHES */
-  plate: 2,
+  plate: 3,
 };
 
 export const FOOTER = {

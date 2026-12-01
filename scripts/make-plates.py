@@ -1,5 +1,8 @@
 """Cut round 'plate from above' images out of the restaurant photos.
-Usage: python scripts/make-plates.py <source images dir> <output dir>"""
+Usage: python scripts/make-plates.py <source images dir> <output dir>
+A source starting with "photos/" is read from scripts/photos instead
+(photos that are not in the old site)."""
+import os
 import sys
 from PIL import Image, ImageDraw, ImageFilter
 
@@ -15,10 +18,15 @@ PLATES = {
     "dish-06.webp": ("saint.png", 259, 300, 259),
     "dish-07.webp": ("tea.png", 266, 249, 185),
     "dish-08.webp": ("swi.png", 505, 300, 247),
+    "dish-09.webp": ("menu-fish.png", 288, 195, 160),
+    "dish-10.webp": ("va.png", 380, 335, 290),
+    "dish-11.webp": ("photos/jus-maison.webp", 545, 700, 360),
 }
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 for out, (src, cx, cy, r) in PLATES.items():
-    im = Image.open(f"{SRC}/{src}").convert("RGB")
+    path = os.path.join(HERE, src) if src.startswith("photos/") else f"{SRC}/{src}"
+    im = Image.open(path).convert("RGB")
     box = (cx - r, cy - r, cx + r, cy + r)
     crop = im.crop(box).resize((SIZE, SIZE), Image.Resampling.LANCZOS)
     # soft round edge, drawn large then shrunk for clean antialiasing

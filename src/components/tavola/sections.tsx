@@ -1,8 +1,8 @@
 "use client";
 
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { ASSETS, DISHES, DISH_DIR, FOOTER, INGREDIENTS, KITCHEN, MARKET, MENU, NAV, REVIEWS, VISIT, money } from "../../config";
-import { MAX_EACH, addToOrder, clearOrder, lineInfo, orderCount, orderTotal, takeFromOrder, useOrder } from "./order";
+import { ASSETS, DISHES, DISH_DIR, FOOTER, INGREDIENTS, KITCHEN, MARKET, MENU, MENU_PRICE, NAV, REVIEWS, VISIT, money } from "../../config";
+import { MAX_GUESTS, chooseFish, clearFish, fishName, orderTotal, people, setGuests, useOrder } from "./order";
 import { showDish } from "./front";
 
 /**
@@ -13,7 +13,6 @@ import { showDish } from "./front";
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const rad = (d: number) => (d * Math.PI) / 180;
-const items = (n: number) => `${n} ${n === 1 ? "menu" : "menus"}`;
 
 /** "*words*" in config text are set in italic */
 function stars(text: string): ReactNode {
@@ -144,39 +143,47 @@ function seating(n: number, top: number) {
   return { size: `${+(100 * top * s.size).toFixed(4)}%`, spots };
 }
 
-/** the courses: the dishes grouped as they come, then the sides and drinks */
+/** the courses of the menu, in the order they come: every dish of the menu, grouped */
 const COURSES = (() => {
-  const out: { course: string; items: { key: string; dish?: number; name: string; line: string; price: number; file: string }[] }[] = [];
-  const group = (course: string) => {
-    let c = out.find((x) => x.course === course);
-    if (!c) out.push((c = { course, items: [] }));
-    return c;
-  };
+  const out: { course: string; choice: boolean; items: { key: string; dish: number; name: string; line: string; choice: boolean; file: string }[] }[] = [];
   DISHES.forEach((d, i) => {
-    group(d.course).items.push({ key: `d${i}`, dish: i, name: d.name.join(" "), line: d.line, price: d.price, file: d.file });
+    let c = out.find((x) => x.course === d.course);
+    if (!c) out.push((c = { course: d.course, choice: !!d.choice, items: [] }));
+    c.items.push({ key: `d${i}`, dish: i, name: d.name.join(" "), line: d.line, choice: !!d.choice, file: d.file });
   });
-  let j = 0;
-  for (const g of MENU.more) group(g.course).items.push(...g.items.map((s) => ({ key: `s${j++}`, name: s.name, line: s.line, price: s.price, file: s.file })));
   return out;
 })();
 
 /** a table number */
 const orderNumber = () => 10 + Math.floor(Math.random() * 90);
 
+/** a person more or fewer: shared by your table and the reservation */
+function Guests({ label }: { label: string }) {
+  const { guests } = useOrder();
+  return (
+    <div className="tx-step" role="group" aria-label={label}>
+      <button type="button" aria-label="Une personne de moins" disabled={guests <= 1} onClick={() => setGuests(guests - 1)}>−</button>
+      <output>{guests}</output>
+      <button type="button" aria-label="Une personne de plus" disabled={guests >= MAX_GUESTS} onClick={() => setGuests(guests + 1)}>+</button>
+    </div>
+  );
+}
+
 function Menu() {
-  const lines = useOrder();
+  const order = useOrder();
+  const { fish, guests } = order;
   const [featured, setFeatured] = useState(0);
   const [photo, setPhoto] = useState(true);
-  const [sent, setSent] = useState<{ no: number; count: number; total: number } | null>(null);
+  const [sent, setSent] = useState<{ no: number; text: string } | null>(null);
   const [veil, setVeil] = useState(false);
   const table = useRef<HTMLDivElement>(null);
-  const flight = useRef<{ key: string; from: DOMRect } | null>(null);
+  const flight = useRef<DOMRect | null>(null);
   const t = MENU.table;
   const top = photo ? t.top : 1;
-  const { size, spots } = seating(lines.length, top);
-  const qtyOf = (key: string) => lines.find((l) => l.key === key)?.qty ?? 0;
-  const count = orderCount(lines);
-  const total = orderTotal(lines);
+  // one plate of the chosen fish for each person at the table
+  const plates = fish === null ? 0 : guests;
+  const { size, spots } = seating(plates, top);
+  const total = orderTotal(order);
   const dish = DISHES[featured];
 
   // if the photograph of the table is missing, a plain round cloth is drawn
@@ -186,26 +193,27 @@ function Menu() {
     img.src = `${ASSETS}/${t.image}`;
   }, [t.image]);
 
-  const add = (key: string, dishIndex: number | undefined, from: HTMLElement) => {
-    // a course that comes with the menu is only shown on the table, not ordered
-    if (dishIndex !== undefined && DISHES[dishIndex].price === 0) { setFeatured(dishIndex); showDish(dishIndex); return; }
-    flight.current = { key, from: from.getBoundingClientRect() };
-    addToOrder(key);
-    if (dishIndex !== undefined) { setFeatured(dishIndex); showDish(dishIndex); }
+  const pick = (dishIndex: number, from: HTMLElement) => {
+    setFeatured(dishIndex);
+    showDish(dishIndex);
+    // a course that comes with the menu is only shown on the table; a fish becomes the table's fish
+    if (!DISHES[dishIndex].choice || fish === dishIndex) return;
+    flight.current = from.getBoundingClientRect();
+    chooseFish(dishIndex);
   };
 
-  // the plate flies from the menu onto its place on the table
+  // the chosen fish flies from the menu onto the first place at the table
   useLayoutEffect(() => {
-    const f = flight.current;
+    const from = flight.current;
     flight.current = null;
-    if (!f || !table.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const seat = table.current.querySelector<HTMLElement>(`[data-key="${f.key}"]`);
+    if (!from || !table.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const seat = table.current.querySelector<HTMLElement>(".tx-seat");
     if (!seat) return;
     seat.getAnimations().forEach((a) => { if (a.id === "fly") a.cancel(); });
     const to = seat.getBoundingClientRect();
-    const dx = f.from.left + f.from.width / 2 - (to.left + to.width / 2);
-    const dy = f.from.top + f.from.height / 2 - (to.top + to.height / 2);
-    const s0 = f.from.width / to.width;
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2);
+    const dy = from.top + from.height / 2 - (to.top + to.height / 2);
+    const s0 = from.width / to.width;
     const a = seat.animate([
       { offset: 0, transform: `translate(${dx}px, ${dy}px) scale(${s0}) rotate(-200deg)` },
       { offset: 0.55, transform: `translate(${dx * 0.42}px, ${dy * 0.42 - 70}px) scale(${Math.pow(s0, 0.185)}) rotate(-70deg)` },
@@ -213,10 +221,11 @@ function Menu() {
       { offset: 1, transform: "none" },
     ], { duration: 820, easing: "cubic-bezier(0.3, 0.7, 0.3, 1)", fill: "backwards" });
     a.id = "fly";
-  }, [lines]);
+  }, [fish]);
 
   const send = () => {
-    setSent({ no: orderNumber(), count, total });
+    if (fish === null) return;
+    setSent({ no: orderNumber(), text: `${people(guests)}, menu ${fishName(fish)}, ${money(total)}.` });
     setVeil(true);
   };
 
@@ -234,13 +243,14 @@ function Menu() {
           <div className="tx-menu-head">
             <p className="tx-eyebrow" data-rv><i />{MENU.eyebrow}</p>
             <h2 className="tx-title" data-rv>{MENU.title}</h2>
+            <p className="tx-text tx-menu-lead" data-rv>{MENU.lead}</p>
           </div>
 
           <div className="tx-menu-side">
             <div className="tx-yours">
               <div
                 ref={table}
-                className={`tx-table${lines.length ? "" : " is-empty"}${photo ? " has-photo" : ""}`}
+                className={`tx-table${plates ? "" : " is-empty"}${photo ? " has-photo" : ""}`}
                 style={{ ["--size" as string]: size, ["--photo" as string]: `url(${ASSETS}/${t.image})`, ["--top" as string]: `${top * 100}%` }}
               >
                 <div className="tx-table-cloth">
@@ -250,43 +260,30 @@ function Menu() {
                   </svg>
                 </div>
                 <p className="tx-table-hint">{t.empty}</p>
-                {lines.map((l, i) => {
-                  const info = lineInfo(l.key);
-                  return (
-                    <button
-                      key={l.key} type="button" className="tx-seat" data-key={l.key}
-                      aria-label={`Retirer un ${info.name} de votre table`}
-                      style={spots[i]}
-                      onClick={() => takeFromOrder(l.key)}
-                    >
-                      <Plate file={info.file} name={info.name} />
-                      {l.qty > 1 && <b>×{l.qty}</b>}
-                    </button>
-                  );
-                })}
+                {fish !== null && spots.slice(0, plates).map((spot, i) => (
+                  <button
+                    key={i} type="button" className="tx-seat"
+                    aria-label={guests > 1 ? "Une personne de moins" : `Retirer ${fishName(fish)} de votre table`}
+                    style={spot}
+                    onClick={() => (guests > 1 ? setGuests(guests - 1) : clearFish())}
+                  >
+                    <Plate file={DISHES[fish].file} name={fishName(fish)} />
+                  </button>
+                ))}
               </div>
 
               <div className="tx-slip" aria-label="Votre table">
                 <p className="tx-slip-head">
-                  <b>{t.title}</b><span>{items(count)}</span>
-                  {lines.length > 0 && <button type="button" className="tx-clear" onClick={clearOrder}>{t.clear}</button>}
+                  <b>{t.title}</b><span>{fish === null ? t.none : `Menu ${fishName(fish)}`}</span>
+                  {fish !== null && <button type="button" className="tx-clear" onClick={clearFish}>{t.clear}</button>}
                 </p>
-                {lines.length ? (
-                  <ul className="tx-slip-lines">
-                    {lines.map((l) => {
-                      const info = lineInfo(l.key);
-                      return (
-                        <li key={l.key}>
-                          <span>{info.name}{l.qty > 1 && <i> ×{l.qty}</i>}</span>
-                          <button type="button" aria-label={`Un ${info.name} de moins`} onClick={() => takeFromOrder(l.key)}>−</button>
-                          <b>{money(info.price * l.qty)}</b>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : <p className="tx-slip-empty">{t.none}</p>}
+                <div className="tx-slip-guests">
+                  <span>Personnes</span>
+                  <Guests label="Nombre de personnes" />
+                  <i>× {money(MENU_PRICE)}</i>
+                </div>
                 <p className="tx-slip-total"><span>Total</span><b><Rolling value={total} /></b></p>
-                <button type="button" className="tx-send" disabled={!lines.length} onClick={send}>{t.send} <i aria-hidden="true">→</i></button>
+                <button type="button" className="tx-send" disabled={fish === null} onClick={send}>{t.send} <i aria-hidden="true">→</i></button>
               </div>
             </div>
           </div>
@@ -294,25 +291,24 @@ function Menu() {
           <div className="tx-menu-list">
             {COURSES.map((c) => (
               <div className="tx-course" data-rv key={c.course}>
-                <h3>{c.course}</h3>
+                <h3>{c.course}{c.choice && <span className="tx-pick">{MENU.pick}</span>}</h3>
                 <ul>
                   {c.items.map((it) => {
-                    const q = qtyOf(it.key);
-                    const inc = it.price === 0;
+                    const chosen = it.choice && fish === it.dish;
                     return (
                       <li key={it.key}>
                         <button
                           type="button"
-                          className={it.dish === undefined ? undefined : it.dish === featured ? "is-on" : ""}
-                          aria-label={inc ? `${it.name}, ${MENU.included.toLowerCase()} dans le menu` : `Ajouter un menu ${it.name} à votre table, ${money(it.price)}`}
-                          disabled={q >= MAX_EACH}
-                          onClick={(e) => add(it.key, it.dish, e.currentTarget.querySelector(".tx-thumb") as HTMLElement)}
+                          className={it.dish === featured ? "is-on" : ""}
+                          aria-pressed={it.choice ? chosen : undefined}
+                          aria-label={it.choice ? `Choisir ${it.name} pour votre table` : `${it.name}, ${MENU.included.toLowerCase()} dans le menu`}
+                          onClick={(e) => pick(it.dish, e.currentTarget.querySelector(".tx-thumb") as HTMLElement)}
                         >
-                          <span className="tx-thumb"><Plate file={it.file} name={it.name} />{q > 0 && <b>{q}</b>}</span>
+                          <span className="tx-thumb"><Plate file={it.file} name={it.name} />{chosen && <b>✓</b>}</span>
                           <span className="tx-dish"><b>{it.name}</b><span>{it.line}</span></span>
                           <span className="tx-dots" aria-hidden="true" />
-                          <span className="tx-price">{inc ? MENU.included : money(it.price)}</span>
-                          <span className={`tx-plus${inc ? " is-included" : ""}`} aria-hidden="true">{inc ? "✓" : "+"}</span>
+                          <span className="tx-price">{!it.choice ? MENU.included : chosen ? MENU.chosen : MENU.choose}</span>
+                          <span className={`tx-plus${!it.choice ? " is-included" : chosen ? " is-chosen" : ""}`} aria-hidden="true">{!it.choice || chosen ? "✓" : "+"}</span>
                         </button>
                       </li>
                     );
@@ -321,6 +317,13 @@ function Menu() {
               </div>
             ))}
             <p className="tx-note">{MENU.note}</p>
+            <figure className="tx-card" data-rv>
+              <a href={MENU.card.image} target="_blank" rel="noopener noreferrer" aria-label="Voir la carte en grand">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={MENU.card.image} alt="La carte du menu Dar Al Achab, 200 DH par personne" width={MENU.card.w} height={MENU.card.h} loading="lazy" />
+              </a>
+              <figcaption>{MENU.card.caption}</figcaption>
+            </figure>
           </div>
         </div>
       </section>
@@ -329,7 +332,7 @@ function Menu() {
         <div className="tx-sent" role="dialog" aria-modal="true" aria-label="Votre table">
           <p className="tx-sent-eye">Table n° {sent?.no ?? 0}</p>
           <h2>Votre table est <em>prête.</em></h2>
-          <p>{items(sent?.count ?? 0)}, {money(sent?.total ?? 0)}. {t.sent}</p>
+          <p>{sent?.text} {t.sent}</p>
           <div>
             <a className="tx-send" href={`#${VISIT.id}`} tabIndex={veil ? 0 : -1} onClick={() => setVeil(false)}>Réserver une table</a>
             <button type="button" className="tx-link" tabIndex={veil ? 0 : -1} onClick={() => setVeil(false)}>Fermer</button>
@@ -380,7 +383,8 @@ const noSubscribe = () => () => {};
 const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 function Visit() {
-  const [guests, setGuests] = useState(2);
+  const order = useOrder();
+  const { guests, fish } = order;
   const [time, setTime] = useState(VISIT.times[Math.floor(VISIT.times.length / 2)]);
   // today is only known in the browser
   const today = useSyncExternalStore(noSubscribe, () => isoDay(new Date()), () => "");
@@ -394,7 +398,8 @@ function Visit() {
     e.preventDefault();
     if (closed) return;
     const when = dateOf(day).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-    setHeld(`${guests} ${guests === 1 ? "personne" : "personnes"}, ${when} à ${time.replace(":", " h ")}. ${VISIT.text.split(".")[0]}.`);
+    const menu = fish === null ? "" : `, menu ${fishName(fish)}`;
+    setHeld(`${people(guests)}${menu}, ${when} à ${time.replace(":", " h ")}. Total : ${money(orderTotal(order))}. ${VISIT.text.split(".")[0]}.`);
   };
 
   const plate = DISHES[VISIT.plate];
@@ -416,11 +421,7 @@ function Visit() {
             <form className="tx-form" data-rv onSubmit={hold}>
               <div className="tx-field">
                 <span id="tx-guests">Personnes</span>
-                <div className="tx-step" role="group" aria-labelledby="tx-guests">
-                  <button type="button" aria-label="Une de moins" disabled={guests <= 1} onClick={() => setGuests((g) => Math.max(1, g - 1))}>−</button>
-                  <output>{guests}</output>
-                  <button type="button" aria-label="Une de plus" disabled={guests >= VISIT.maxGuests} onClick={() => setGuests((g) => Math.min(VISIT.maxGuests, g + 1))}>+</button>
-                </div>
+                <Guests label="Personnes" />
               </div>
               <label className="tx-field">
                 <span>Jour</span>
@@ -435,6 +436,14 @@ function Visit() {
               </div>
               <label className="tx-field"><span>Nom</span><input type="text" required autoComplete="name" placeholder="Votre nom" /></label>
               <label className="tx-field"><span>Téléphone</span><input type="tel" required autoComplete="tel" placeholder="06 00 00 00 00" /></label>
+              <div className="tx-field-wide tx-bill" aria-live="polite">
+                <span>
+                  {fish === null
+                    ? <>Menu à {money(MENU_PRICE)} par personne · <a href={`#${MENU.id}`}>choisissez votre poisson</a></>
+                    : <>Menu {fishName(fish)} · {people(guests)} × {money(MENU_PRICE)}</>}
+                </span>
+                <b>{money(orderTotal(order))}</b>
+              </div>
               <div className="tx-field-wide tx-form-foot">
                 <button type="submit" className="tx-go" disabled={closed}>Réserver ma table <i aria-hidden="true">→</i></button>
                 <p>{VISIT.text}</p>
@@ -450,6 +459,10 @@ function Visit() {
             <a href={VISIT.map} target="_blank" rel="noopener noreferrer">{VISIT.address.map((a) => <span key={a}>{a}</span>)}</a>
             {VISIT.phones.map((p) => <a key={p} href={`tel:${p.replace(/\s/g, "")}`}>{p}</a>)}
           </address>
+          <iframe
+            className="tx-map" title="Dar Al Achab sur la carte" src={VISIT.embed}
+            loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen
+          />
         </div>
       </div>
     </section>

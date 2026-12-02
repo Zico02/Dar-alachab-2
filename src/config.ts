@@ -31,7 +31,8 @@ export const BRAND = {
  */
 export const MENU_PRICE = 200;
 
-export const money = (n: number) => `${n} ${BRAND.currency}`;
+/** 1200 → "1 200 DH" */
+export const money = (n: number) => `${n.toLocaleString("fr-FR")} ${BRAND.currency}`;
 
 /** Each item links to the section with that id. */
 export const NAV = [
@@ -39,6 +40,7 @@ export const NAV = [
   { label: "La maison", id: "maison" },
   { label: "Avis", id: "avis" },
   { label: "Réserver", id: "reserver" },
+  { label: "Nous trouver", id: "trouver" },
 ];
 
 /** Ingredient cut-outs. `w`/`h` are the image's pixel size. */
@@ -55,9 +57,30 @@ export const INGREDIENTS = {
   raspberry: { file: "ing-10.webp", name: "Framboise", w: 429, h: 440 },
   orange: { file: "ing-11.webp", name: "Orange", w: 433, h: 440 },
   fennel: { file: "ing-12.webp", name: "Fenouil", w: 336, h: 440 },
+  // our own drawings, in /public/stickers (made by scripts/make-stickers.py)
+  loup: { file: "/stickers/loup.webp", name: "Loup (bar)", w: 640, h: 268 },
+  dorade: { file: "/stickers/dorade.webp", name: "Dorade", w: 640, h: 287 },
+  sole: { file: "/stickers/sole.webp", name: "Sole", w: 640, h: 317 },
+  saintPierre: { file: "/stickers/saint-pierre.webp", name: "Saint-Pierre", w: 640, h: 478 },
+  olives: { file: "/stickers/olives.webp", name: "Olives", w: 640, h: 437 },
+  soupe: { file: "/stickers/soupe.webp", name: "Soupe", w: 640, h: 376 },
+  harissa: { file: "/stickers/harissa.webp", name: "Harissa", w: 640, h: 386 },
+  pain: { file: "/stickers/pain.webp", name: "Pain", w: 640, h: 398 },
+  orge: { file: "/stickers/orge-noix.webp", name: "Orge aux noix", w: 640, h: 470 },
+  fruits: { file: "/stickers/fruits.webp", name: "Fruits rouges et grenade", w: 640, h: 454 },
+  miel: { file: "/stickers/miel.webp", name: "Miel", w: 523, h: 640 },
+  huile: { file: "/stickers/huile.svg", name: "Huile d'olive", w: 320, h: 440 },
+  calamar: { file: "/stickers/calamar.svg", name: "Calamar", w: 640, h: 280 },
+  requin: { file: "/stickers/requin.svg", name: "Requin", w: 640, h: 260 },
 } as const;
 
 export type IngredientKey = keyof typeof INGREDIENTS;
+
+/** where an ingredient's picture is: ours are in /public, the template's on its CDN */
+export const ingSrc = (key: IngredientKey) => {
+  const f: string = INGREDIENTS[key].file;
+  return f.startsWith("/") ? f : `${ASSETS}/ing/${f}`;
+};
 
 export type Dish = {
   file: string;
@@ -75,7 +98,7 @@ export type Dish = {
   floor: string;
   accent: string;
   /** the four cut-outs that scatter round the plate in the detail view */
-  ingredients: [IngredientKey, IngredientKey, IngredientKey, IngredientKey];
+  ingredients: [IngredientKey, IngredientKey, IngredientKey, IngredientKey?];
   onThePlate: string[];
   allergens: string;
   pairing: string;
@@ -85,67 +108,67 @@ export const DISHES: Dish[] = [
   { file: "dish-01.webp", course: "Pour commencer", name: ["Olives", "& fruits secs"],
     line: "Olives marinées et fruits secs grillés, sur la table dès votre arrivée.",
     linen: "#efe3cf", floor: "#241a0c", accent: "#c9a227",
-    ingredients: ["walnut", "chilli", "garlic", "basil"],
+    ingredients: ["olives", "huile", "rosemary"],
     onThePlate: ["Olives noires et vertes", "Amandes grillées", "Cacahuètes", "Huile d'olive"],
     allergens: "Fruits à coque, arachides", pairing: "Pain chaud et harissa" },
   { file: "dish-10.webp", course: "Pour commencer", name: ["Pain chaud,", "harissa maison"],
     line: "Le pain marocain du four, la harissa maison et la soupe : la table est servie.",
     linen: "#f1e2c8", floor: "#2a1a0a", accent: "#d9772c",
-    ingredients: ["chilli", "garlic", "walnut", "basil"],
+    ingredients: ["pain", "harissa", "olives", "huile"],
     onThePlate: ["Pain marocain du four", "Harissa maison", "Olives et fruits secs", "Soupe de poisson"],
     allergens: "Gluten, fruits à coque", pairing: "Jus maison à volonté" },
   { file: "dish-02.webp", course: "L'entrée", name: ["Soupe", "de poisson"],
     line: "À l'orge naturelle, au maïs et au millet, avec du requin et de la lotte.",
     linen: "#f3e7c6", floor: "#2a1f07", accent: "#e0b43a",
-    ingredients: ["garlic", "lemon", "chilli", "basil"],
+    ingredients: ["soupe", "requin", "lemon", "basil"],
     onThePlate: ["Orge naturelle", "Maïs et millet", "Requin et lotte", "Épices douces"],
     allergens: "Poisson, gluten", pairing: "Pain marocain chaud" },
   { file: "dish-03.webp", course: "Le plat", name: ["Tajine", "aux épinards"],
     line: "Épinards fondants, lotte, calamars et requin, servis dans la terre cuite.",
     linen: "#e3e8d4", floor: "#141f0f", accent: "#8fb23a",
-    ingredients: ["basil", "garlic", "lemon", "chilli"],
+    ingredients: ["calamar", "requin", "basil", "lemon"],
     onThePlate: ["Épinards", "Lotte", "Calamars", "Requin"],
     allergens: "Poisson, mollusques", pairing: "Jus maison à volonté" },
   { file: "dish-04.webp", course: "Poisson au choix", name: ["Loup (bar),", "au charbon"], choice: true,
     line: "Le bar entier, grillé sur charbon de bois naturel, avec des brochettes de requin.",
     linen: "#f2dccb", floor: "#2c160d", accent: "#e2622c",
-    ingredients: ["lemon", "rosemary", "garlic", "chilli"],
+    ingredients: ["loup", "requin", "lemon", "garlic"],
     onThePlate: ["Loup (bar) entier", "Brochettes de requin aux épices", "Farce aux herbes", "Citron"],
     allergens: "Poisson", pairing: "Jus maison à volonté" },
   { file: "dish-09.webp", course: "Poisson au choix", name: ["Dorade,", "grillée entière"], choice: true,
     line: "La dorade entière, farcie aux herbes et grillée sur la braise, avec des brochettes de requin.",
     linen: "#f4e4c4", floor: "#2a1c08", accent: "#d9a13a",
-    ingredients: ["lemon", "basil", "garlic", "rosemary"],
+    ingredients: ["dorade", "requin", "lemon", "basil"],
     onThePlate: ["Dorade entière", "Farce aux herbes", "Brochettes de requin", "Citron"],
     allergens: "Poisson", pairing: "Jus maison à volonté" },
   { file: "dish-05.webp", course: "Poisson au choix", name: ["Sole", "grillée"], choice: true,
     line: "La sole entière sur la braise, herbes fraîches et citron, à partager.",
     linen: "#e1e8ec", floor: "#0e1a22", accent: "#5f9fc4",
-    ingredients: ["lemon", "basil", "garlic", "fennel"],
+    ingredients: ["sole", "requin", "lemon", "fennel"],
     onThePlate: ["Sole entière", "Herbes fraîches", "Brochettes de requin", "Citron"],
     allergens: "Poisson", pairing: "Jus maison à volonté" },
   { file: "dish-06.webp", course: "Poisson au choix", name: ["Saint-Pierre,", "feu de bois"], choice: true,
     line: "Grillé entier au feu de bois : une chair blanche, fine et ferme.",
     linen: "#e1ecdd", floor: "#0f211b", accent: "#5fb38a",
-    ingredients: ["lemon", "rosemary", "garlic", "orange"],
+    ingredients: ["saintPierre", "requin", "lemon", "rosemary"],
     onThePlate: ["Saint-Pierre entier", "Brochettes de requin", "Herbes et épices", "Citron"],
     allergens: "Poisson", pairing: "Jus maison à volonté" },
   { file: "dish-07.webp", course: "À boire", name: ["Tisane", "aux herbes fraîches"],
     line: "Une infusion d'herbes fraîches du marché, servie chaude en petits verres.",
     linen: "#f6e2c4", floor: "#2b1408", accent: "#e8892c",
-    ingredients: ["mint", "rosemary", "lemon", "basil"],
+    ingredients: ["mint", "miel", "lemon", "rosemary"],
     onThePlate: ["Herbes fraîches", "Servie chaude", "En petits verres", "À volonté"],
     allergens: "Aucun", pairing: "Tout le repas" },
   { file: "dish-11.webp", course: "À boire", name: ["Jus", "de la maison"],
     line: "Raisins secs, figue et caroube, préparés à la maison et servis à volonté.",
     linen: "#efdcdc", floor: "#240b10", accent: "#b8435a",
-    ingredients: ["pomegranate", "walnut", "orange", "raspberry"],
+    ingredients: ["fruits", "pomegranate", "walnut", "orange"],
     onThePlate: ["Raisins secs", "Figue", "Caroube", "À volonté"],
     allergens: "Aucun", pairing: "Tout le repas" },
   { file: "dish-08.webp", course: "Pour finir", name: ["Orge au miel,", "fruits de saison"],
     line: "Orge au miel naturel, melon jaune, fruits de saison et fruits secs grillés.",
     linen: "#f2dbe3", floor: "#2b0e1b", accent: "#d94a6a",
-    ingredients: ["raspberry", "walnut", "mint", "orange"],
+    ingredients: ["orge", "miel", "fruits", "walnut"],
     onThePlate: ["Orge au miel naturel", "Melon jaune", "Fruits de saison", "Fruits secs grillés"],
     allergens: "Gluten, fruits à coque", pairing: "Tisane aux herbes fraîches" },
 ];
@@ -176,24 +199,44 @@ export const KITCHEN = {
     { n: "4", label: "Poissons au choix" },
     { n: "6", label: "Jours sur 7" },
   ],
-  cutouts: ["lemon", "chilli", "mint", "garlic"] as IngredientKey[],
+  /** the cut-outs that drift round the words, above the photos (positions in globals.css, .tx-drift-1 …) */
+  cutouts: ["olives", "harissa", "pain", "fruits", "miel", "orge", "lemon", "chilli"] as IngredientKey[],
+  /** the fish that swim slowly above the title (lanes in globals.css, .tx-fish-1 …) */
+  fish: ["loup", "dorade", "saintPierre", "sole", "calamar", "requin"] as IngredientKey[],
+  /**
+   * Photos of the house, in /public/maison (made by scripts/make-maison.py),
+   * laid out in two rows under the text. `w`/`h` are the file's pixel size.
+   */
+  gallery: [
+    { file: "grill.webp", w: 972, h: 623, alt: "Le cuisinier au grill, devant le comptoir des épices et des herbes", caption: "Le feu de bois" },
+    { file: "chef.webp", w: 457, h: 634, alt: "Le chef sert la soupe de la grande jarre en terre cuite", caption: "La soupe, à la jarre" },
+    { file: "epinards.webp", w: 537, h: 634, alt: "Épinards, herbes fraîches et citrons sur le comptoir", caption: "Le marché du jour" },
+    { file: "table.webp", w: 618, h: 1100, alt: "Une table servie : poisson grillé, tajine, soupe, olives, fruits et jus", caption: "Une table servie" },
+    { file: "marche.webp", w: 918, h: 509, alt: "Herbes, poivrons et oignons devant le grill", caption: "Ce qui part sur la braise" },
+  ],
 };
 
-/** The strip of ingredients that runs across the page. */
+/**
+ * The strip of ingredients that runs across the page: the real ones of
+ * our kitchen, round crops of the restaurant's photos in /public/market
+ * (made by scripts/make-maison.py).
+ */
 export const MARKET = {
   title: "Dans la cuisine",
+  dir: "/market",
   items: [
-    { ing: "lemon", from: "Sur chaque poisson" },
-    { ing: "chilli", from: "Dans la harissa" },
-    { ing: "garlic", from: "Dans la marinade" },
-    { ing: "mint", from: "Dans la tisane" },
-    { ing: "walnut", from: "Avec les olives" },
-    { ing: "basil", from: "Dans la farce" },
-    { ing: "rosemary", from: "Sur la braise" },
-    { ing: "raspberry", from: "Au dessert" },
-    { ing: "pomegranate", from: "Fruits de saison" },
-    { ing: "orange", from: "Fruits de saison" },
-  ] as { ing: IngredientKey; from: string }[],
+    { file: "epinards.webp", name: "Épinards", from: "Dans le tajine" },
+    { file: "citron.webp", name: "Citron", from: "Sur chaque poisson" },
+    { file: "oignons.webp", name: "Oignons", from: "Dans la marinade" },
+    { file: "poivrons.webp", name: "Poivrons", from: "Sur la braise" },
+    { file: "herbes.webp", name: "Herbes fraîches", from: "Dans la tisane" },
+    { file: "piments.webp", name: "Piments séchés", from: "Dans la harissa" },
+    { file: "epices.webp", name: "Herbes séchées", from: "Dans la farce" },
+    { file: "olives.webp", name: "Olives", from: "Pour commencer" },
+    { file: "amandes.webp", name: "Fruits secs", from: "Avec les olives" },
+    { file: "grenade.webp", name: "Grenade", from: "Fruits de saison" },
+    { file: "melon.webp", name: "Melon jaune", from: "Au dessert" },
+  ],
 };
 
 /** The menu section lists every dish above, grouped by course. */
@@ -202,15 +245,15 @@ export const MENU = {
   eyebrow: "Le menu · 200 DH par personne",
   title: "Un seul menu, votre poisson.",
   /** the line above the courses */
-  lead: "Un menu complet à 200 DH par personne : tout ce qui suit est servi à chacun. Vous choisissez seulement le poisson grillé.",
+  lead: "Un menu complet à 200 DH par personne : tout ce qui suit est servi à chacun. Chacun choisit son poisson grillé : ajoutez-en un par personne, ou deux fois le même.",
   note: "Choisissez un poisson pour la table et le nombre de personnes : 200 DH par personne. Signalez-nous vos allergies en réservant.",
   /** beside a course that comes with every menu */
   included: "Compris",
   /** on the heading of the fish */
-  pick: "1 au choix",
+  pick: "1 par personne",
   /** beside each fish, in place of a price, and beside the one chosen */
   choose: "Au choix",
-  chosen: "Votre choix",
+  chosen: "À table",
   /** your table: the round table beside the menu that fills as menus are added */
   table: {
     title: "Votre table",
@@ -225,9 +268,9 @@ export const MENU = {
     image: "table.webp",
     top: 0.85,
     ring: "VOTRE TABLE · BSSAHA · VOTRE TABLE · BSSAHA · ",
-    empty: "Choisissez votre poisson pour dresser la table",
-    none: "Poisson à choisir",
-    clear: "Changer",
+    empty: "Ajoutez un poisson par personne pour dresser la table",
+    none: "Poissons à choisir",
+    clear: "Tout retirer",
     send: "Réserver cette table",
     sent: "Réservez ci-dessous ou appelez-nous au 05 37 20 20 37 : votre table vous attend.",
   },
@@ -274,14 +317,26 @@ export const VISIT = {
   plate: 3,
 };
 
+/** Where we are: the address, the phones and a large map, just above the footer. */
+export const FIND = {
+  id: "trouver",
+  eyebrow: "Nous trouver",
+  /** words inside *stars* are set in italic and in the accent colour */
+  title: "Au cœur de *Rabat.*",
+  text: "Sur l'avenue Al Alaouiyine, à deux pas de l'avenue Moulay Hassan. Appelez-nous si vous cherchez votre chemin.",
+  directions: "Itinéraire",
+};
+
 export const FOOTER = {
-  /** the large word at the foot of the page */
-  mark: "Al Achab",
+  /** the large name at the foot of the page, in Arabic, beside the logo (in /public) */
+  mark: "مطعم دار العشاب",
+  logo: "/logo-mark.webp",
+  /** `icon` is one of the icons drawn in sections.tsx */
   links: [
-    { label: "Instagram", href: "https://www.instagram.com/dar_al_achab/" },
-    { label: "Facebook", href: "https://www.facebook.com/DarAlAchab/" },
-    { label: "TikTok", href: "https://www.tiktok.com/@dar.al.achab" },
-    { label: "Itinéraire", href: VISIT.map },
-  ],
+    { label: "Instagram", icon: "instagram", href: "https://www.instagram.com/dar_al_achab/" },
+    { label: "Facebook", icon: "facebook", href: "https://www.facebook.com/DarAlAchab/" },
+    { label: "TikTok", icon: "tiktok", href: "https://www.tiktok.com/@dar.al.achab" },
+    { label: "Itinéraire", icon: "map", href: VISIT.map },
+  ] as { label: string; icon: "instagram" | "facebook" | "tiktok" | "map"; href: string }[],
   small: `© ${new Date().getFullYear()} Restaurant Dar Al Achab · دار العشاب`,
 };

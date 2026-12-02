@@ -223,12 +223,49 @@ html { scroll-behavior: smooth; }
 .tx-facts { display: flex; gap: clamp(26px, 4vw, 64px); }
 .tx-facts dd { font-family: var(--font-serif), Georgia, serif; font-size: clamp(38px, 4.4vw, 64px); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .tx-facts dt { margin-top: 10px; font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.62; }
-/* four cut-outs at the edges; --p runs 0 → 1 as the section crosses the screen */
+/* the cut-outs drift round the words, in the space right of the title and above the numbers;
+   they stay inside .tx-kitchen-top, so they never cross the photos. --p runs 0 → 1 as the section crosses the screen */
+.tx-kitchen-top { position: relative; }
+.tx-kitchen-top > .tx-wrap { position: relative; z-index: 1; }
 .tx-drift { position: absolute; z-index: 0; width: var(--w); height: auto; filter: drop-shadow(10px 18px 16px rgba(60, 30, 10, 0.28)); transform: translate3d(0, calc((var(--p) - 0.5) * var(--travel)), 0) rotate(calc(var(--turn) + var(--p) * var(--spin))); will-change: transform; pointer-events: none; }
-.tx-drift-1 { --w: clamp(120px, 15vw, 230px); --travel: -160px; --turn: -18deg; --spin: 50deg; right: 3%; top: 6%; }
-.tx-drift-2 { --w: clamp(96px, 11vw, 170px); --travel: -240px; --turn: 30deg; --spin: -70deg; right: 19%; top: 30%; }
-.tx-drift-3 { --w: clamp(84px, 9vw, 140px); --travel: -110px; --turn: 10deg; --spin: 90deg; right: 5%; top: 40%; }
-.tx-drift-4 { --w: clamp(70px, 7vw, 110px); --travel: -300px; --turn: -30deg; --spin: 40deg; right: 27%; top: 9%; }
+/* our drawings turn only a little: a bowl upside down looks spilt */
+.tx-drift-1 { --w: clamp(110px, 11vw, 200px); --travel: -90px; --turn: -8deg; --spin: 14deg; inset-inline-end: 1%; top: -14%; }
+.tx-drift-2 { --w: clamp(90px, 8.6vw, 160px); --travel: -130px; --turn: 10deg; --spin: -12deg; inset-inline-end: 20%; top: -3%; }
+.tx-drift-3 { --w: clamp(96px, 9.4vw, 170px); --travel: -110px; --turn: -6deg; --spin: 10deg; inset-inline-end: 11%; top: 23%; }
+.tx-drift-4 { --w: clamp(84px, 8vw, 150px); --travel: -70px; --turn: 8deg; --spin: -14deg; inset-inline-end: 0%; top: 37%; }
+.tx-drift-5 { --w: clamp(46px, 4.2vw, 76px); --travel: -120px; --turn: -24deg; --spin: 20deg; inset-inline-end: 29%; top: 21%; }
+.tx-drift-6 { --w: clamp(84px, 8vw, 150px); --travel: -60px; --turn: -4deg; --spin: 8deg; inset-inline-end: 22%; top: 45%; }
+.tx-drift-7 { --w: clamp(54px, 5vw, 92px); --travel: -150px; --turn: 0deg; --spin: 60deg; inset-inline-end: 33%; top: -9%; }
+.tx-drift-8 { --w: clamp(56px, 5.2vw, 96px); --travel: -80px; --turn: 160deg; --spin: -50deg; inset-inline-end: 7%; top: 60%; }
+
+/* the fish, just above the title: each swims where it is, drifting a little to and fro */
+.tx-sea { position: absolute; inset-inline-start: var(--pad); bottom: calc(100% + 6px); width: min(100% - 2 * var(--pad), 1180px); height: clamp(90px, 10vw, 150px); pointer-events: none; }
+.tx-fish { position: absolute; inset-inline-start: var(--x); top: var(--y); width: var(--w); animation: tx-hover var(--t) ease-in-out infinite; animation-delay: var(--d); will-change: transform; }
+.tx-fish img { display: block; width: 100%; height: auto; filter: drop-shadow(8px 14px 10px rgba(60, 30, 10, 0.22)); animation: tx-bob var(--b, 3.6s) ease-in-out infinite; transform-origin: 60% 50%; }
+.tx-fish-2 img, .tx-fish-4 img { scale: -1 1; }
+@keyframes tx-hover {
+  0%, 100% { transform: translate(0, 0); }
+  30% { transform: translate(var(--dx), -6px); }
+  60% { transform: translate(calc(var(--dx) * -0.6), 4px); }
+}
+/* a little rise and fall, and the body flexing as it swims */
+@keyframes tx-bob {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg) skewY(0deg); }
+  25% { transform: translateY(-5px) rotate(0deg) skewY(1.4deg); }
+  50% { transform: translateY(-1px) rotate(1.5deg) skewY(0deg); }
+  75% { transform: translateY(4px) rotate(0deg) skewY(-1.4deg); }
+}
+.tx-fish-1 { --w: clamp(96px, 10vw, 170px); --x: 0%; --y: 30%; --t: 9s; --d: -2s; --b: 3.4s; --dx: 14px; }
+.tx-fish-2 { --w: clamp(84px, 8.6vw, 148px); --x: 19%; --y: 4%; --t: 11s; --d: -6s; --b: 4.1s; --dx: -12px; }
+.tx-fish-3 { --w: clamp(88px, 8.6vw, 150px); --x: 38%; --y: 22%; --t: 10s; --d: -4s; --b: 4.6s; --dx: 10px; }
+.tx-fish-4 { --w: clamp(84px, 8.6vw, 148px); --x: 53%; --y: 8%; --t: 12s; --d: -8s; --b: 3.9s; --dx: -14px; }
+/* the calamari and the little shark, to the right of the fish */
+.tx-fish-5 { --w: clamp(84px, 8.4vw, 144px); --x: 70%; --y: 26%; --t: 10s; --d: -3s; --b: 3.2s; --dx: 10px; }
+.tx-fish-6 { --w: clamp(92px, 9vw, 156px); --x: 85%; --y: 2%; --t: 13s; --d: -7s; --b: 4.4s; --dx: 16px; }
+@media (prefers-reduced-motion: reduce) {
+  .tx-fish, .tx-fish img { animation: none; }
+}
+
 
 .tx-market { position: relative; z-index: 1; margin-top: clamp(70px, 9vw, 130px); padding: 26px 0 30px; border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); }
 .tx .tx-market-title { box-sizing: border-box; padding: 0 var(--pad); max-width: 1280px; margin: 0 auto 18px; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.62; }
@@ -421,7 +458,10 @@ html { scroll-behavior: smooth; }
   .tv-more { display: none; }
   .tx-kitchen-foot, .tx-wine-head { grid-template-columns: 1fr; }
   .tx-facts { justify-content: space-between; gap: 16px; }
-  .tx-drift-1 { right: -8%; top: 2%; } .tx-drift-2, .tx-drift-3 { display: none; } .tx-drift-4 { left: auto; right: 40%; top: 3%; }
+  .tx-drift-1 { inset-inline-end: -8%; top: -8%; } .tx-drift-2 { inset-inline-end: 34%; top: -6%; } .tx-drift-3, .tx-drift-4, .tx-drift-5, .tx-drift-6, .tx-drift-7, .tx-drift-8 { display: none; }
+  .tx-sea { height: 80px; }
+  .tx-fish-1 { --x: 0%; } .tx-fish-2 { --x: 34%; } .tx-fish-4 { --x: 68%; }
+  .tx-fish-3, .tx-fish-5, .tx-fish-6 { display: none; }
   .tx-drift { opacity: 0.9; }
   .tx-market li img { width: 50px; height: 50px; } .tx-market li { grid-template-columns: 50px auto; }
   .tx-course li > * { grid-template-columns: auto 1fr auto auto; gap: 12px; align-items: center; }
@@ -516,6 +556,125 @@ a.tv-cta, a.tx-send { text-decoration: none; }
 @media (hover: hover) { .tx-card a:hover img { rotate: 0deg; scale: 1.02; } }
 .tx-card figcaption { margin-top: 18px; font-size: 13px; opacity: 0.65; }
 
-/* the map under the address */
-.tx-map { display: block; width: 100%; height: 260px; margin-top: 26px; border: 0; border-radius: 14px; }
+/* where we are: the words on the left, a large map on the right */
+.tx-where { background: var(--paper); color: var(--ink); padding: clamp(80px, 11vw, 150px) 0; }
+.tx-where-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(36px, 5vw, 80px); align-items: center; }
+.tx-where .tx-text { margin-top: 22px; }
+.tx-where-info { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 30px; margin: 36px 0 34px; font-style: normal; font-size: 15px; line-height: 1.55; }
+.tx-where-info div { display: flex; flex-direction: column; }
+.tx-where-info div:last-child { grid-column: 1 / -1; }
+.tx-where-info h3 { margin-bottom: 8px; font-size: 10.5px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--red); }
+.tx-where-info a { width: fit-content; color: inherit; text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); }
+.tx-where-info a:hover { border-color: var(--red); color: var(--red); }
+.tx-where .tx-go { background: var(--ink); color: var(--cream); text-decoration: none; }
+.tx-where .tx-go:hover { background: var(--red); }
+.tx-where-map { position: relative; aspect-ratio: 4 / 3.4; border-radius: 22px; overflow: hidden; box-shadow: 0 40px 80px -36px rgba(43, 20, 16, 0.55); }
+.tx-where-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+@media (max-width: 1000px) {
+  .tx-where-grid { grid-template-columns: 1fr; }
+  .tx-where-map { aspect-ratio: 4 / 3.6; }
+}
+@media (max-width: 520px) { .tx-where-info { grid-template-columns: 1fr; } }
 .tv-brand b { white-space: nowrap; }
+
+/* the photos of the house, under the words; two columns drift against the scroll */
+.tx-gallery { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: clamp(110px, 13vw, 200px); gap: clamp(10px, 1.4vw, 20px); margin-top: clamp(60px, 8vw, 110px); }
+.tx-photo { position: relative; margin: 0; overflow: hidden; border-radius: 18px; box-shadow: 0 30px 60px -34px rgba(60, 30, 10, 0.55); }
+.tx-photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale 1.2s var(--ease); }
+@media (hover: hover) { .tx-photo:hover img { scale: 1.04; } }
+.tx-photo figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 18px 14px; background: linear-gradient(transparent, rgba(30, 14, 6, 0.62)); color: var(--cream); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; }
+.tx-photo-1 { grid-column: 4 / 10; grid-row: 1 / 3; }
+.tx-photo-2 { grid-column: 10 / 13; grid-row: 1 / 3; translate: 0 calc((var(--p) - 0.5) * -70px); }
+.tx-photo-3 { grid-column: 1 / 4; grid-row: 1 / 3; }
+.tx-photo-4 { grid-column: 1 / 5; grid-row: 3 / 5; translate: 0 calc((var(--p) - 0.5) * -70px); }
+.tx-photo-4 img { object-position: 50% 62%; }
+.tx-photo-5 { grid-column: 5 / 13; grid-row: 3 / 5; }
+@media (max-width: 759px) {
+  .tx-gallery { grid-template-columns: 1fr 1fr; grid-auto-rows: 120px; }
+  .tx-photo-1, .tx-photo-5 { grid-column: 1 / -1; grid-row: auto / span 2; }
+  .tx-photo-2, .tx-photo-3, .tx-photo-4 { grid-column: auto; grid-row: auto / span 2; translate: none; }
+  .tx-photo-4 { grid-column: 1 / -1; grid-row: auto / span 3; }
+}
+
+/* the real ingredients are round photos, not cut-outs */
+.tx-market li img { border-radius: 50%; object-fit: cover; }
+
+/* the footer: the marks of the places we are found, and the name in Arabic beside the logo */
+.tx-social { align-items: center; gap: 10px !important; }
+.tx-social a { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid color-mix(in srgb, var(--cream) 28%, transparent); border-radius: 50%; opacity: 0.85; transition: background-color 0.3s, color 0.3s, border-color 0.3s, opacity 0.3s; }
+.tx-social a:hover { opacity: 1; background: #d8a733; border-color: #d8a733; color: #1d0d0a; }
+.tx-social svg { width: 19px; height: 19px; }
+.tx-foot-brand { display: flex; align-items: center; justify-content: center; gap: clamp(18px, 3vw, 48px); margin: 34px 0 30px; }
+.tx .tx-foot-mark { margin: 0 !important; font-family: var(--font-arabic), "Segoe UI", Tahoma, sans-serif; font-weight: 800; font-size: clamp(40px, 8.4vw, 136px); line-height: 1.5; letter-spacing: 0; white-space: nowrap; color: transparent; background: linear-gradient(180deg, #f0c24a 15%, #c7922a 80%); -webkit-background-clip: text; background-clip: text; }
+.tx-foot-logo { flex: none; width: clamp(64px, 11vw, 180px); height: auto; filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45)); }
+@media (max-width: 759px) {
+  /* on a phone the logo sits above the name, so the name can stay large */
+  .tx-foot-brand { flex-direction: column-reverse; gap: 6px; margin: 30px 0 24px; }
+  .tx .tx-foot-mark { font-size: min(9vw, 52px); }
+  .tx-foot-logo { width: clamp(72px, 22vw, 100px); }
+}
+
+/* the optional fields and the problem line of the reservation form */
+.tx-field > span small { font-size: inherit; letter-spacing: 0.08em; text-transform: none; opacity: 0.8; }
+.tx-form textarea { display: block; width: 100%; min-height: 50px; box-sizing: border-box; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--cream) 26%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--cream) 5%, transparent); color: var(--cream); font: inherit; font-size: 16px; line-height: 1.4; resize: vertical; color-scheme: dark; transition: border-color 0.3s, background-color 0.3s; }
+.tx-form textarea::placeholder { color: color-mix(in srgb, var(--cream) 40%, transparent); }
+.tx-form textarea:focus { outline: none; border-color: var(--cream); background: color-mix(in srgb, var(--cream) 9%, transparent); }
+.tx .tx-problem { color: #ffb59a; opacity: 1; }
+
+/* ── one fish per person: how many of each, and the places still waiting ── */
+.tx-course li { position: relative; }
+.tx-course li.has-count > button { padding-right: 76px; }
+.tx-course li.has-count > button .tx-plus { visibility: hidden; }
+.tx-course li > .tx-count { position: absolute; right: 0; top: 50%; width: auto; padding: 3px; translate: 0 -50%; display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: 999px; background: var(--accent); color: #17100a; animation: tv-up 0.35s var(--ease) both; transition: background-color 1.1s var(--ease); }
+.tx-count button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: rgba(23, 16, 10, 0.12); color: inherit; font: inherit; font-size: 17px; line-height: 1; cursor: pointer; transition: background-color 0.2s; }
+.tx-count button:hover:not(:disabled) { background: rgba(23, 16, 10, 0.26); }
+.tx-count button:disabled { opacity: 0.35; cursor: default; }
+.tx-count button:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+.tx-count output { min-width: 22px; text-align: center; font-family: var(--font-serif), Georgia, serif; font-size: 18px; font-variant-numeric: tabular-nums; }
+.tx-thumb b { animation: tx-pop 0.45s var(--ease) both; }
+@keyframes tx-pop { 0% { transform: scale(0.3); } 60% { transform: scale(1.25); } 100% { transform: none; } }
+.tx-seat.is-waiting { box-sizing: border-box; display: grid; place-items: center; border: 2px dashed color-mix(in srgb, #2b1410 35%, transparent); background: color-mix(in srgb, var(--cream) 55%, transparent); cursor: default; }
+.tx-seat.is-waiting::after { display: none; }
+.tx-seat.is-waiting i { font-family: var(--font-serif), Georgia, serif; font-style: normal; font-size: clamp(22px, 3vw, 34px); color: color-mix(in srgb, #2b1410 50%, transparent); }
+.tx-slip-wait { margin: 0 0 6px; font-size: 12.5px; line-height: 1.4; color: color-mix(in srgb, #2b1410 70%, transparent); }
+.tx-slip-head span { overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 759px) {
+  .tx-course li.has-count > button { padding-right: 68px; }
+  .tx-count button { width: 27px; height: 27px; }
+  .tx-slip-wait { grid-column: 1 / -1; }
+}
+
+/* ── the language button, beside "Ma table" ── */
+.tv-end { justify-self: end; display: flex; align-items: center; gap: 10px; }
+.tv-end .tv-order { justify-self: auto; }
+.tv-lang { position: relative; }
+.tv-lang > button { display: inline-flex; align-items: center; gap: 7px; height: 42px; padding: 0 14px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--floor) 70%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: inherit; font: inherit; letter-spacing: 0.14em; cursor: pointer; transition: background-color 1.2s var(--ease); }
+.tv-lang > button:hover { background: color-mix(in srgb, var(--floor) 90%, transparent); }
+.tv-lang > button:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+.tv-flag { flex: none; width: 22px; height: auto; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18); overflow: hidden; }
+.tv-lang li .tv-flag { width: 26px; }
+.tv-lang ul { position: absolute; inset-inline-end: 0; top: calc(100% + 8px); z-index: 40; min-width: 190px; margin: 0; padding: 6px; list-style: none; border-radius: 16px; background: var(--cream); color: #2b1410; box-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.55); animation: tv-up 0.25s var(--ease) both; }
+.tv-lang li button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; font-size: 14px; letter-spacing: 0; text-transform: none; text-align: start; cursor: pointer; }
+.tv-lang li button:hover { background: rgba(43, 20, 16, 0.07); }
+.tv-lang li button[aria-selected="true"] { background: #2b1410; color: var(--cream); }
+.tv-lang li b { display: grid; place-items: center; min-width: 30px; height: 24px; border-radius: 999px; background: rgba(43, 20, 16, 0.08); font-size: 11px; letter-spacing: 0.06em; }
+.tv-lang li button[aria-selected="true"] b { background: var(--accent); color: #17100a; }
+@media (max-width: 759px) {
+  .tv-lang > button { height: 36px; padding: 0 11px; }
+  .tv-end { gap: 6px; }
+}
+
+/* ── Arabic: its own letters, right to left, never spaced apart (spacing breaks the joined letters) ── */
+html[lang="ar"] { --font-sans: var(--font-ar-sans), system-ui, sans-serif; --font-serif: var(--font-ar-serif), Georgia, serif; }
+html[lang="ar"] body *:not(.tv-brand b):not(.tv-brand b *) { letter-spacing: 0 !important; }
+html[lang="ar"] em { font-style: normal; }
+html[lang="ar"] .tx-statement, html[lang="ar"] .tv-names h1 { line-height: 1.35; }
+
+/* ── a fish sold out today (switched off in the admin) ── */
+.tx-course li.is-out .tx-thumb, .tx-course li.is-out .tx-dish { opacity: 0.42; filter: grayscale(0.85); }
+.tx-course li.is-out .tx-dish b { text-decoration: line-through; text-decoration-thickness: 1px; }
+.tx-course li.is-out .tx-price { color: #e98a6c; font-size: 18px; }
+.tx-plus.is-out { border-style: dashed; opacity: 0.55; }
+@media (hover: hover) { .tx-course li.is-out button:hover .tx-plus { background: none; border-color: color-mix(in srgb, var(--cream) 30%, transparent); color: inherit; transform: none; } }
+.tx-out-note { margin: -8px 0 14px; padding-inline-start: 72px; font-size: 13px; color: #e98a6c; }
+@media (max-width: 759px) { .tx-out-note { padding-inline-start: 62px; } }

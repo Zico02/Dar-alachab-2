@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" width="640" height="280">
+  <!-- a calamari (squid), head to the right, arms trailing, drawn to sit with the painted fish -->
+  <defs>
+    <linearGradient id="mantle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c98a8f"/>
+      <stop offset="0.45" stop-color="#f1d3cf"/>
+      <stop offset="1" stop-color="#e3b4b0"/>
+    </linearGradient>
+    <linearGradient id="arm" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e9c2bd"/>
+      <stop offset="1" stop-color="#cf9895"/>
+    </linearGradient>
+    <radialGradient id="spot" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#9c4d5a" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#9c4d5a" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="0.5"/></filter>
+  </defs>
+  <g filter="url(#soft)" stroke="#9a5f63" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <!-- the fins at the tip of the mantle -->
+    <path d="M60 140 C70 92 104 70 150 64 C136 92 132 116 140 140 C132 164 136 188 150 216 C104 210 70 188 60 140 Z" fill="url(#mantle)"/>
+    <!-- the mantle -->
+    <path d="M70 140 C110 104 230 92 360 104 C380 106 392 116 396 140 C392 164 380 174 360 176 C230 188 110 176 70 140 Z" fill="url(#mantle)"/>
+    <!-- the head -->
+    <path d="M390 118 C410 108 438 108 452 120 C460 130 460 150 452 160 C438 172 410 172 390 162 C386 148 386 132 390 118 Z" fill="#ecc6c1"/>
+    <!-- the arms, trailing ahead and curling -->
+    <path d="M450 126 C500 104 548 100 600 112 C612 116 618 124 610 128 C572 120 520 122 452 136" fill="url(#arm)"/>
+    <path d="M452 134 C512 130 566 134 620 150 C628 154 626 160 618 160 C566 148 512 146 454 144" fill="url(#arm)"/>
+    <path d="M452 146 C510 152 560 166 604 188 C612 194 606 200 598 196 C556 176 508 164 452 154" fill="url(#arm)"/>
+    <path d="M450 154 C500 172 534 196 556 226 C560 234 552 238 546 232 C522 204 492 182 448 162" fill="url(#arm)"/>
+    <path d="M450 120 C492 96 524 76 548 50 C554 44 562 50 556 56 C534 84 500 106 452 128" fill="url(#arm)"/>
+  </g>
+  <!-- the long feeding tentacles with their clubs -->
+  <path d="M452 140 C520 140 560 128 590 96 C602 82 618 80 628 90" stroke="#c98a8f" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="626" cy="92" rx="9" ry="6" fill="#d39a98" stroke="#9a5f63" stroke-width="1.5"/>
+  <path d="M452 150 C530 162 580 196 600 236 C606 248 618 250 624 242" stroke="#c98a8f" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <ellipse cx="622" cy="244" rx="9" ry="6" fill="#d39a98" stroke="#9a5f63" stroke-width="1.5"/>
+  <!-- the speckles of colour on the mantle -->
+  <g>
+    <circle cx="160" cy="124" r="7" fill="url(#spot)"/><circle cx="196" cy="116" r="6" fill="url(#spot)"/>
+    <circle cx="236" cy="122" r="8" fill="url(#spot)"/><circle cx="280" cy="114" r="6" fill="url(#spot)"/>
+    <circle cx="316" cy="124" r="7" fill="url(#spot)"/><circle cx="214" cy="140" r="5" fill="url(#spot)"/>
+    <circle cx="262" cy="138" r="6" fill="url(#spot)"/><circle cx="340" cy="140" r="5" fill="url(#spot)"/>
+    <circle cx="124" cy="132" r="5" fill="url(#spot)"/><circle cx="296" cy="150" r="5" fill="url(#spot)"/>
+  </g>
+  <!-- light along the mantle -->
+  <path d="M110 128 C190 108 290 104 370 116" stroke="#ffffff" stroke-width="4" fill="none" opacity="0.5" stroke-linecap="round"/>
+  <!-- the eye -->
+  <ellipse cx="424" cy="134" rx="9" ry="8" fill="#26181a"/>
+  <circle cx="421" cy="131" r="2.6" fill="#ffffff"/>
+</svg>

@@ -12,7 +12,7 @@ const arSerif = Amiri({ subsets: ["arabic"], weight: ["400", "700"], variable: "
 
 export const metadata: Metadata = {
   title: "Dar Al Achab | Restaurant de poisson à Rabat",
-  description: "Restaurant Dar Al Achab — cuisine marocaine traditionnelle de la mer à Rabat. Menu complet à 200 DH : soupe de poisson, tajine aux épinards, poisson grillé au feu de bois, dessert et jus maison.",
+  description: "Restaurant Dar Al Achab — cuisine marocaine traditionnelle de la mer à Rabat. Menu complet à 220 DH : soupe de poisson, tajine aux épinards, poisson grillé au feu de bois, dessert et jus maison.",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#241a0c" };

@@ -178,15 +178,15 @@ export const DICT: Record<string, [string, string, string, string]> = {
   "Au dessert": ["For dessert", "في التحلية", "De postre", "Al dolce"],
 
   /* ── the menu ── */
-  "Le menu · 200 DH par personne": ["The menu · 200 MAD per person", "القائمة · 200 درهم للشخص", "El menú · 200 MAD por persona", "Il menù · 200 MAD a persona"],
+  "Le menu · 220 DH par personne": ["The menu · 220 MAD per person", "القائمة · 220 درهم للشخص", "El menú · 220 MAD por persona", "Il menù · 220 MAD a persona"],
   "Un seul menu, votre poisson.": ["One menu, your fish.", "قائمة واحدة، وسمكتك.", "Un solo menú, tu pescado.", "Un solo menù, il tuo pesce."],
-  "Un menu complet à 200 DH par personne : tout ce qui suit est servi à chacun. Chacun choisit son poisson grillé : ajoutez-en un par personne, ou deux fois le même.": [
-    "A full menu at 200 MAD per person: everything below is served to everyone. Each person chooses their grilled fish: add one per person, or the same one twice.",
-    "قائمة كاملة بـ 200 درهم للشخص: كل ما يلي يقدم للجميع. كل شخص يختار سمكته المشوية: أضف سمكة لكل شخص، أو نفس السمكة مرتين.",
-    "Un menú completo a 200 MAD por persona: todo lo que sigue se sirve a cada uno. Cada uno elige su pescado a la brasa: añade uno por persona, o dos veces el mismo.",
-    "Un menù completo a 200 MAD a persona: tutto ciò che segue è servito a ciascuno. Ognuno sceglie il suo pesce alla griglia: aggiungine uno a persona, o due volte lo stesso.",
+  "Un menu complet à 220 DH par personne : tout ce qui suit est servi à chacun. Chacun choisit son poisson grillé : ajoutez-en un par personne, ou deux fois le même.": [
+    "A full menu at 220 MAD per person: everything below is served to everyone. Each person chooses their grilled fish: add one per person, or the same one twice.",
+    "قائمة كاملة بـ 220 درهم للشخص: كل ما يلي يقدم للجميع. كل شخص يختار سمكته المشوية: أضف سمكة لكل شخص، أو نفس السمكة مرتين.",
+    "Un menú completo a 220 MAD por persona: todo lo que sigue se sirve a cada uno. Cada uno elige su pescado a la brasa: añade uno por persona, o dos veces el mismo.",
+    "Un menù completo a 220 MAD a persona: tutto ciò che segue è servito a ciascuno. Ognuno sceglie il suo pesce alla griglia: aggiungine uno a persona, o due volte lo stesso.",
   ],
-  "Choisissez un poisson pour la table et le nombre de personnes : 200 DH par personne. Signalez-nous vos allergies en réservant.": ["Choose a fish for each person and how many you are: 200 MAD per person. Tell us about any allergies when you book.", "اختر سمكة لكل شخص وعدد الأشخاص: 200 درهم للشخص. أخبرنا بأي حساسية عند الحجز.", "Elige un pescado por persona y el número de personas: 200 MAD por persona. Avísanos de tus alergias al reservar.", "Scegli un pesce a persona e il numero di persone: 200 MAD a persona. Segnalaci le allergie quando prenoti."],
+  "Choisissez un poisson pour la table et le nombre de personnes : 220 DH par personne. Signalez-nous vos allergies en réservant.": ["Choose a fish for each person and how many you are: 220 MAD per person. Tell us about any allergies when you book.", "اختر سمكة لكل شخص وعدد الأشخاص: 220 درهم للشخص. أخبرنا بأي حساسية عند الحجز.", "Elige un pescado por persona y el número de personas: 220 MAD por persona. Avísanos de tus alergias al reservar.", "Scegli un pesce a persona e il numero di persone: 220 MAD a persona. Segnalaci le allergie quando prenoti."],
   "1 par personne": ["1 per person", "1 لكل شخص", "1 por persona", "1 a persona"],
   "À table": ["At the table", "على الطاولة", "En la mesa", "In tavola"],
   "Votre table": ["Your table", "طاولتك", "Tu mesa", "Il tuo tavolo"],
@@ -213,7 +213,7 @@ export const DICT: Record<string, [string, string, string, string]> = {
   "Un {fish} de moins": ["One {fish} fewer", "{fish} أقل", "Un {fish} menos", "Un {fish} in meno"],
   "Un {fish} de plus": ["One more {fish}", "{fish} إضافي", "Un {fish} más", "Un {fish} in più"],
   "Voir la carte en grand": ["See the menu card full size", "شاهد القائمة بالحجم الكبير", "Ver la carta en grande", "Vedi il menù in grande"],
-  "La carte du menu Dar Al Achab, 200 DH par personne": ["The Dar Al Achab menu card, 200 MAD per person", "قائمة دار العشاب، 200 درهم للشخص", "La carta del menú de Dar Al Achab, 200 MAD por persona", "Il menù di Dar Al Achab, 200 MAD a persona"],
+  "La carte du menu Dar Al Achab, 220 DH par personne": ["The Dar Al Achab menu card, 220 MAD per person", "قائمة دار العشاب، 220 درهم للشخص", "La carta del menú de Dar Al Achab, 220 MAD por persona", "Il menù di Dar Al Achab, 220 MAD a persona"],
   "Votre table est": ["Your table is", "طاولتك", "Tu mesa está", "Il tuo tavolo è"],
   "prête.": ["ready.", "جاهزة.", "lista.", "pronto."],
   "{people} : {fish}{rest}. {total}.": ["{people}: {fish}{rest}. {total}.", "{people}: {fish}{rest}. {total}.", "{people}: {fish}{rest}. {total}.", "{people}: {fish}{rest}. {total}."],
@@ -226,7 +226,7 @@ export const DICT: Record<string, [string, string, string, string]> = {
   /* ── reviews ── */
   "On en parle *encore.*": ["People still *talk about it.*", "ما زال الناس *يتحدثون عنه.*", "Todavía se *habla de ello.*", "Se ne parla *ancora.*"],
   "Ce que nos clients retiennent : la fraîcheur du poisson, la générosité et l'accueil de la maison.": ["What our guests remember: the freshness of the fish, the generosity and the welcome of the house.", "ما يتذكره ضيوفنا: طراوة السمك، والكرم، وحسن الاستقبال في الدار.", "Lo que nuestros clientes recuerdan: la frescura del pescado, la generosidad y la acogida de la casa.", "Ciò che i nostri clienti ricordano: la freschezza del pesce, la generosità e l'accoglienza della casa."],
-  "Le poisson est incroyablement frais et les portions sont généreuses. Le menu à 200 DH est un excellent rapport qualité-prix !": ["The fish is incredibly fresh and the portions are generous. The 200 MAD menu is excellent value for money!", "السمك طري بشكل مذهل والحصص سخية. قائمة 200 درهم قيمة ممتازة مقابل السعر!", "El pescado es increíblemente fresco y las raciones son generosas. ¡El menú de 200 MAD tiene una excelente relación calidad-precio!", "Il pesce è incredibilmente fresco e le porzioni sono generose. Il menù a 200 MAD ha un ottimo rapporto qualità-prezzo!"],
+  "Le poisson est incroyablement frais et les portions sont généreuses. Le menu à 220 DH est un excellent rapport qualité-prix !": ["The fish is incredibly fresh and the portions are generous. The 220 MAD menu is excellent value for money!", "السمك طري بشكل مذهل والحصص سخية. قائمة 220 درهم قيمة ممتازة مقابل السعر!", "El pescado es increíblemente fresco y las raciones son generosas. ¡El menú de 220 MAD tiene una excelente relación calidad-precio!", "Il pesce è incredibilmente fresco e le porzioni sono generose. Il menù a 220 MAD ha un ottimo rapporto qualità-prezzo!"],
   "Service chaleureux et accueillant. L'atmosphère familiale rend chaque visite spéciale. Hautement recommandé !": ["Warm, welcoming service. The family atmosphere makes every visit special. Highly recommended!", "خدمة دافئة ومرحبة. الأجواء العائلية تجعل كل زيارة مميزة. أنصح به بشدة!", "Servicio cálido y acogedor. El ambiente familiar hace especial cada visita. ¡Muy recomendable!", "Servizio caloroso e accogliente. L'atmosfera familiare rende speciale ogni visita. Consigliatissimo!"],
   "Authentique cuisine marocaine de la mer. Les plats sont préparés avec soin et amour. Un vrai régal !": ["Authentic Moroccan seafood. The dishes are made with care and love. A real treat!", "مطبخ بحري مغربي أصيل. الأطباق تحضر بعناية وحب. متعة حقيقية!", "Auténtica cocina marroquí del mar. Los platos se preparan con cuidado y cariño. ¡Una delicia!", "Autentica cucina marocchina di mare. I piatti sono preparati con cura e amore. Una vera delizia!"],
   "Avis de nos clients": ["Our guests' reviews", "آراء ضيوفنا", "Opiniones de nuestros clientes", "Recensioni dei nostri clienti"],

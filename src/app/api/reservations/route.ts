@@ -1,3 +1,4 @@
+import { MENU_PRICE } from "@/config";
 import { closedPeriods, periodOf } from "@/lib/closed";
 import { checkReservation, unavailableFish } from "@/lib/reservations";
 import { supabaseServer } from "@/lib/supabase";
@@ -39,7 +40,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Ce poisson n'est plus disponible aujourd'hui : retirez-le de votre table ou choisissez-en un autre.", unavailable: out }, { status: 409 });
   }
 
-  const { error } = await supabase.from("reservations").insert({ ...checked.value, status: "en_attente", price_per_person: 200 });
+  const { error } = await supabase.from("reservations").insert({ ...checked.value, status: "en_attente", price_per_person: MENU_PRICE });
   if (error) {
     console.error("reservation insert failed:", error.message);
     return Response.json({ error: "La réservation n'a pas pu être enregistrée. Réessayez ou appelez-nous." }, { status: 500 });

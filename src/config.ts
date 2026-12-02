@@ -29,7 +29,7 @@ export const BRAND = {
  * One fixed menu at this price, per person: every course on the table
  * comes with it, and the guest picks one of the fish (`choice: true`).
  */
-export const MENU_PRICE = 200;
+export const MENU_PRICE = 220;
 
 /** 1200 → "1 200 DH" */
 export const money = (n: number) => `${n.toLocaleString("fr-FR")} ${BRAND.currency}`;
@@ -202,7 +202,7 @@ export const KITCHEN = {
   title: "Le poisson du *marché,* grillé au feu de *bois.*",
   text: "Dar Al Achab est une maison marocaine de la mer, au cœur de Rabat. Chaque jour, nous choisissons le poisson le plus frais du marché, et le menu raconte la tradition : une soupe, un tajine, un poisson grillé au charbon, un dessert, une tisane aux herbes fraîches et des jus maison à volonté.",
   facts: [
-    { n: "200", label: "DH, le menu complet" },
+    { n: "220", label: "DH, le menu complet" },
     { n: "4", label: "Poissons au choix" },
     { n: "6", label: "Jours sur 7" },
   ],
@@ -258,11 +258,11 @@ export const MARKET = {
 /** The menu section lists every dish above, grouped by course. */
 export const MENU = {
   id: "menu",
-  eyebrow: "Le menu · 200 DH par personne",
+  eyebrow: "Le menu · 220 DH par personne",
   title: "Un seul menu, votre poisson.",
   /** the line above the courses */
-  lead: "Un menu complet à 200 DH par personne : tout ce qui suit est servi à chacun. Chacun choisit son poisson grillé : ajoutez-en un par personne, ou deux fois le même.",
-  note: "Choisissez un poisson pour la table et le nombre de personnes : 200 DH par personne. Signalez-nous vos allergies en réservant.",
+  lead: "Un menu complet à 220 DH par personne : tout ce qui suit est servi à chacun. Chacun choisit son poisson grillé : ajoutez-en un par personne, ou deux fois le même.",
+  note: "Choisissez un poisson pour la table et le nombre de personnes : 220 DH par personne. Signalez-nous vos allergies en réservant.",
   /** beside a course that comes with every menu */
   included: "Compris",
   /** on the heading of the fish */
@@ -304,7 +304,7 @@ export const REVIEWS = {
   title: "On en parle *encore.*",
   text: "Ce que nos clients retiennent : la fraîcheur du poisson, la générosité et l'accueil de la maison.",
   list: [
-    { name: "Fatima L.", stars: 5, with: 4, text: "Le poisson est incroyablement frais et les portions sont généreuses. Le menu à 200 DH est un excellent rapport qualité-prix !" },
+    { name: "Fatima L.", stars: 5, with: 4, text: "Le poisson est incroyablement frais et les portions sont généreuses. Le menu à 220 DH est un excellent rapport qualité-prix !" },
     { name: "Ahmed M.", stars: 5, with: 0, text: "Service chaleureux et accueillant. L'atmosphère familiale rend chaque visite spéciale. Hautement recommandé !" },
     { name: "Sara K.", stars: 5, with: 3, text: "Authentique cuisine marocaine de la mer. Les plats sont préparés avec soin et amour. Un vrai régal !" },
   ],

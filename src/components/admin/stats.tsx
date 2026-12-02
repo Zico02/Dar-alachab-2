@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { VISIT, money } from "@/config";
+import { MENU_PRICE, VISIT, money } from "@/config";
 import { FISH, SOURCE_LABEL, amountOf, dateOf, fishesOf, todayInRabat, type Reservation, type Source } from "@/lib/reservations";
 import { Bars, Columns, type Datum } from "./charts";
 
@@ -143,7 +143,7 @@ export function Stats({ rows, loading }: { rows: Reservation[]; loading: boolean
       <div className="ad-head">
         <div>
           <h1>Statistiques</h1>
-          <p className="ad-muted">Le chiffre d&apos;affaires compte les tables marquées « arrivé », à {money(200)} par personne.</p>
+          <p className="ad-muted">Le chiffre d&apos;affaires compte les tables marquées « arrivé », au prix payé par chaque table ({money(MENU_PRICE)} par personne aujourd&apos;hui).</p>
         </div>
       </div>
 

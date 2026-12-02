@@ -370,7 +370,7 @@ function Menu() {
             <figure className="tx-card" data-rv>
               <a href={MENU.card.image} target="_blank" rel="noopener noreferrer" aria-label={tr("Voir la carte en grand")}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={MENU.card.image} alt={tr("La carte du menu Dar Al Achab, 200 DH par personne")} width={MENU.card.w} height={MENU.card.h} loading="lazy" />
+                <img src={MENU.card.image} alt={tr("La carte du menu Dar Al Achab, 220 DH par personne")} width={MENU.card.w} height={MENU.card.h} loading="lazy" />
               </a>
               <figcaption>{MENU.card.caption}</figcaption>
             </figure>

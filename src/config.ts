@@ -316,7 +316,7 @@ export const VISIT = {
   title: "Une table pour",
   text: "Nous vous rappelons pour confirmer. À partir de neuf personnes, merci de nous appeler.",
   maxGuests: 8,
-  times: ["12:30", "13:00", "13:30", "14:00", "19:00", "19:30", "20:00", "20:30", "21:00"],
+  times: ["12:30", "13:00", "13:30", "14:00", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30"],
   /** getDay() numbers of the days the restaurant is closed (5 = Friday) */
   closedDays: [5],
   closedNote: "Le restaurant est fermé le vendredi : choisissez un autre jour.",

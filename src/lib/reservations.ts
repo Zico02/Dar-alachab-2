@@ -8,7 +8,8 @@ export type Reservation = {
   date: string; // yyyy-mm-dd
   time: string; // hh:mm
   name: string;
-  phone: string;
+  /** a guest who walked in may have left none */
+  phone: string | null;
   email: string | null;
   persons: number;
   /** before one fish per person: the table's one fish */
@@ -18,7 +19,13 @@ export type Reservation = {
   message: string | null;
   status: Status;
   price_per_person: number;
+  /** where it came from (0004_manual_reservations.sql); missing before that */
+  source?: Source;
 };
+
+/** the website form, a guest who walked in, or a booking taken by phone */
+export type Source = "site" | "sur_place" | "telephone";
+export const SOURCE_LABEL: Record<Source, string> = { site: "Site", sur_place: "Sur place", telephone: "Téléphone" };
 
 export type Fishes = Record<string, number>;
 

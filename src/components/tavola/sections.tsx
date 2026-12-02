@@ -3,6 +3,8 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ASSETS, DISHES, DISH_DIR, FIND, FOOTER, INGREDIENTS, KITCHEN, ingSrc, MARKET, MENU, MENU_PRICE, NAV, REVIEWS, VISIT, money } from "../../config";
 import { locale, tr } from "../../i18n";
+import { periodOf } from "../../lib/closed";
+import { useClosedPeriods } from "./closed";
 import { MAX_GUESTS, addFish, clearFish, countOf, fishName, fishRecord, fishSummary, orderTotal, people, removeFish, removePlate, setGuests, setSoldOut, STORED_NAME, useOrder, useSoldOut } from "./order";
 import { showDish } from "./front";
 
@@ -445,7 +447,14 @@ function Visit() {
   const [problem, setProblem] = useState<string | null>(null);
   const field = (k: keyof typeof form) => ({ value: form[k], onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value })) });
   const dateOf = (iso: string) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); };
-  const closed = day !== "" && VISIT.closedDays.includes(dateOf(day).getDay());
+  // closed on Fridays, and during the closing periods set in the admin (Ramadan above all)
+  const periods = useClosedPeriods();
+  const friday = day !== "" && VISIT.closedDays.includes(dateOf(day).getDay());
+  const closing = day ? periodOf(day, periods) : null;
+  const closed = friday || !!closing;
+  const closedNote = friday ? VISIT.closedNote
+    : closing?.label === "Ramadan" ? tr("Le restaurant est fermé pendant le Ramadan : choisissez un autre jour.")
+    : tr("Le restaurant est fermé ce jour-là : choisissez un autre jour.");
 
   // the booking goes to /api/reservations, which saves it for the admin page
   const hold = async (e: React.FormEvent) => {
@@ -497,7 +506,7 @@ function Visit() {
               <label className="tx-field">
                 <span>{tr("Jour")}</span>
                 <input type="date" required value={day} min={today || undefined} aria-invalid={closed} onChange={(e) => setDay(e.target.value)} />
-                {closed && <em className="tx-closed" role="alert">{VISIT.closedNote}</em>}
+                {closed && <em className="tx-closed" role="alert">{closedNote}</em>}
               </label>
               <div className="tx-field tx-field-wide">
                 <span id="tx-time">{tr("Heure")}</span>

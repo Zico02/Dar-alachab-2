@@ -323,6 +323,7 @@ export const VISIT = {
   hours: [
     { days: "Samedi au jeudi", open: "12:30 – 22:30" },
     { days: "Vendredi", open: "Fermé" },
+    { days: "Ramadan", open: "Fermé" },
   ],
   address: ["34 Avenue Al Alaouiyine", "(Av. Moulay Hassan), Rabat"],
   map: "https://www.google.com/maps/place/Dar+Al+Achab/@34.0213963,-6.8252394,17z/data=!3m1!4b1!4m6!3m5!1s0xda76b502a19d547:0xc8af18a818e37b71!8m2!3d34.0213963!4d-6.8252394!16s%2Fg%2F11jzvdm671",

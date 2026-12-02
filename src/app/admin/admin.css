@@ -356,3 +356,58 @@
   .ad-table tbody tr.ad-row { background: var(--row); }
   .ad-table tbody tr.ad-row td { background: none; }
 }
+
+/* ── adding a reservation by hand ── */
+.ad-veil { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px 16px; background: rgba(42, 28, 8, 0.42); backdrop-filter: blur(3px); overflow-y: auto; animation: ad-fade 0.2s ease both; }
+@keyframes ad-fade { from { opacity: 0; } }
+.ad-add { display: flex; flex-direction: column; gap: 16px; width: min(620px, 100%); padding: 24px clamp(18px, 4vw, 30px); animation: ad-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ad-add-head { display: flex; align-items: center; justify-content: space-between; }
+.ad-add-head h2 { font-family: var(--font-serif), Georgia, serif; font-size: 26px !important; font-weight: 400 !important; color: var(--ad-gold-ink); }
+.ad-add-kind { align-self: flex-start; }
+.ad-add-hint { margin: -8px 0 0; font-size: 13px; }
+.ad-add-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ad-field small { font-weight: 400; color: var(--ad-ink-3); }
+.ad-field select { height: 44px; padding: 0 12px; border: 1px solid var(--ad-line); border-radius: 10px; background: #fff; color: var(--ad-ink); font: inherit; font-size: 15px; }
+.ad-field select:focus { outline: none; border-color: var(--ad-gold); box-shadow: 0 0 0 3px rgba(242, 192, 75, 0.3); }
+.ad-add-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.ad-add-label { min-width: 90px; font-size: 13px; font-weight: 600; color: #82560c; }
+.ad-add-label small { font-weight: 400; margin-left: 6px; }
+.ad-stepper { display: inline-flex; align-items: center; gap: 6px; padding: 3px; border: 1px solid var(--ad-line); border-radius: 999px; background: #fff; }
+.ad-stepper button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: #f6ead0; color: var(--ad-ink); font: inherit; font-size: 18px; cursor: pointer; }
+.ad-stepper button:hover:not(:disabled) { background: var(--ad-gold-2); }
+.ad-stepper button:disabled { opacity: 0.35; cursor: default; }
+.ad-stepper output { min-width: 26px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ad-stepper-s button { width: 28px; height: 28px; font-size: 16px; }
+.ad-add-fish { display: flex; flex-direction: column; gap: 8px; }
+.ad-add-fish ul { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ad-add-fish li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 14px; border: 1px solid var(--ad-line); border-radius: 14px; background: #fffaf0; font-weight: 500; }
+.ad-add-foot { display: flex; justify-content: flex-end; gap: 10px; }
+.ad-toolbar-actions .ad-btn-primary svg { stroke: #1f1302; }
+/* where a reservation came from, beside the name */
+.ad-src { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; vertical-align: 2px; }
+.ad-src-sur_place { background: #f3e8ff; color: #6b3fa0; }
+.ad-src-telephone { background: #e7f0ff; color: #1d5fa8; }
+@media (max-width: 560px) {
+  .ad-add-grid, .ad-add-fish ul { grid-template-columns: 1fr; }
+  .ad-add-foot { flex-direction: column-reverse; }
+  .ad-add-foot .ad-btn { width: 100%; }
+}
+.ad-field-error { font-style: normal; font-size: 12.5px; font-weight: 600; color: #a12a1c; }
+.ad-field input[aria-invalid="true"] { border-color: #e0a59b; background: #fff6f4; }
+
+/* ── closings: Ramadan and the other days the restaurant is closed ── */
+.ad-closings { display: flex; flex-direction: column; gap: 12px; margin: 0 0 14px; padding: 20px 22px; }
+.ad-closings .ad-fishday-head .ad-btn { margin-inline-start: auto; }
+.ad-closings-form { display: grid; grid-template-columns: 1fr 1fr 1.2fr auto; align-items: end; gap: 12px; padding: 14px; border-radius: 14px; background: #fffaf0; border: 1px solid var(--ad-line); }
+.ad-closings-form .ad-btn { height: 44px; }
+.ad-closings-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ad-closings-list li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 8px 8px 8px 14px; border: 1px solid var(--ad-line); border-radius: 12px; background: #fffaf0; }
+.ad-closings-list li b { min-width: 90px; }
+.ad-closings-list li span { color: var(--ad-ink-2); font-size: 13.5px; }
+.ad-closings-list li.is-now { background: #fdecea; border-color: #f0c4bc; }
+.ad-closings-note { margin: 0; font-size: 12px; }
+@media (max-width: 760px) {
+  .ad-closings-form { grid-template-columns: 1fr; }
+  .ad-closings-list li { grid-template-columns: 1fr auto; }
+  .ad-closings-list li span { grid-column: 1; }
+}

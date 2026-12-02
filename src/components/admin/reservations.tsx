@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import { VISIT, money } from "@/config";
 import { FishOfDay } from "./fish";
-import { FISH, STATUSES, STATUS_ACTION, STATUS_LABEL, amountOf, dateOf, fishesOf, fishesText, todayInRabat, type Reservation, type Status } from "@/lib/reservations";
+import { Closings } from "./closings";
+import { AddReservation, type NewRow } from "./add";
+import { FISH, SOURCE_LABEL, STATUSES, STATUS_ACTION, STATUS_LABEL, amountOf, dateOf, fishesOf, fishesText, todayInRabat, type Reservation, type Status } from "@/lib/reservations";
 
 /**
  * The reservations, as in the old admin: search, date filters, counts,
@@ -33,9 +35,12 @@ type Props = {
   onRefresh: () => void;
   onUpdate: (id: string, patch: Partial<Reservation>) => void;
   onDelete: (id: string) => void;
+  /** adds a reservation by hand; answers the problem in words, or null */
+  onAdd: (row: NewRow) => Promise<string | null>;
 };
 
-export function Reservations({ rows, loading, onRefresh, onUpdate, onDelete }: Props) {
+export function Reservations({ rows, loading, onRefresh, onUpdate, onDelete, onAdd }: Props) {
+  const [adding, setAdding] = useState(false);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<DateFilter>("all");
   const [exportOpen, setExportOpen] = useState(false);
@@ -46,7 +51,7 @@ export function Reservations({ rows, loading, onRefresh, onUpdate, onDelete }: P
     const q = search.trim().toLowerCase();
     return rows.filter((r) => {
       const dateOk = filter === "all" || (filter === "today" && r.date === today) || (filter === "tomorrow" && r.date === tomorrow) || (filter === "future" && r.date >= today);
-      const textOk = !q || [r.name, r.phone, r.email ?? ""].some((v) => v.toLowerCase().includes(q));
+      const textOk = !q || [r.name, r.phone ?? "", r.email ?? ""].some((v) => v.toLowerCase().includes(q));
       return dateOk && textOk;
     });
   }, [rows, search, filter, today, tomorrow]);
@@ -77,6 +82,7 @@ export function Reservations({ rows, loading, onRefresh, onUpdate, onDelete }: P
 
       <Today rows={rows} today={today} />
       <FishOfDay rows={rows} />
+      <Closings />
 
       <section className="ad-card ad-toolbar" aria-label="Filtres">
         <label className="ad-search">
@@ -87,6 +93,10 @@ export function Reservations({ rows, loading, onRefresh, onUpdate, onDelete }: P
           {FILTERS.map((f) => <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{f.label}</button>)}
         </div>
         <div className="ad-toolbar-actions">
+          <button type="button" className="ad-btn ad-btn-primary" onClick={() => setAdding(true)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            Nouvelle réservation
+          </button>
           <button type="button" className="ad-btn" onClick={onRefresh} disabled={loading}>
             <svg viewBox="0 0 24 24" aria-hidden="true" className={loading ? "ad-spin" : ""}><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></svg>
             Actualiser
@@ -129,6 +139,7 @@ export function Reservations({ rows, loading, onRefresh, onUpdate, onDelete }: P
           </table>
         )}
       </section>
+      {adding && <AddReservation onAdd={onAdd} onClose={() => setAdding(false)} />}
     </>
   );
 }
@@ -238,8 +249,8 @@ function Row({ r, today, onUpdate, onDelete }: { r: Reservation; today: string; 
       <td data-label="Date"><b>{formatDate(r.date)}</b></td>
       <td data-label="Heure">{r.time}</td>
       <td data-label="Client" className="ad-client">
-        <b>{r.name}</b>
-        <a href={`tel:${r.phone.replace(/\s/g, "")}`}>{r.phone}</a>
+        <b>{r.name}{r.source && r.source !== "site" && <span className={`ad-src ad-src-${r.source}`}>{SOURCE_LABEL[r.source]}</span>}</b>
+        {r.phone && <a href={`tel:${r.phone.replace(/\s/g, "")}`}>{r.phone}</a>}
         {r.email && <a href={`mailto:${r.email}`} className="ad-email">{r.email}</a>}
       </td>
       <td data-label="Personnes">
@@ -273,7 +284,7 @@ function Row({ r, today, onUpdate, onDelete }: { r: Reservation; today: string; 
 /* ── exports of the arrived tables ─────────────────────────────────── */
 
 const HEAD = ["Date", "Heure", "Nom", "Téléphone", "Email", "Personnes", "Poissons", "Montant (DH)"];
-const cells = (r: Reservation) => [r.date, r.time, r.name, r.phone, r.email ?? "", String(r.persons), fishesText(r), String(amountOf(r))];
+const cells = (r: Reservation) => [r.date, r.time, r.name, r.phone ?? "", r.email ?? "", String(r.persons), fishesText(r), String(amountOf(r))];
 
 function download(name: string, content: string, type: string) {
   const url = URL.createObjectURL(new Blob([content], { type }));

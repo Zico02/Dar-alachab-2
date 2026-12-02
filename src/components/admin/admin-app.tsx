@@ -6,6 +6,7 @@ import type { Session } from "@supabase/supabase-js";
 import { supabaseBrowser, supabaseConfigured } from "@/lib/supabase";
 import type { Reservation } from "@/lib/reservations";
 import { Reservations } from "./reservations";
+import type { NewRow } from "./add";
 import { Stats } from "./stats";
 
 /**
@@ -171,6 +172,17 @@ function Dashboard({ email }: { email: string }) {
     if (error) { setRows(before); setError(`La modification n'a pas été enregistrée : ${error.message}`); }
   };
 
+  /** a reservation added by hand: saved, then shown at the top of the list */
+  const add = async (row: NewRow): Promise<string | null> => {
+    const { data, error } = await supabase.from("reservations").insert(row).select().single();
+    if (error) {
+      if (/source|phone|row-level security/i.test(error.message)) return "La base de données n'accepte pas encore les ajouts : exécutez supabase/migrations/0004_manual_reservations.sql dans Supabase.";
+      return `La réservation n'a pas été enregistrée : ${error.message}`;
+    }
+    setRows((rs) => [data as Reservation, ...rs]);
+    return null;
+  };
+
   const remove = async (id: string) => {
     const before = rows;
     setRows((rs) => rs.filter((r) => r.id !== id));
@@ -196,7 +208,7 @@ function Dashboard({ email }: { email: string }) {
       <main className="ad-page">
         {error && <p className="ad-error ad-banner" role="alert">{error} <button type="button" className="ad-link" onClick={() => setError(null)}>Fermer</button></p>}
         {tab === "reservations"
-          ? <Reservations rows={rows} loading={loading} onRefresh={load} onUpdate={update} onDelete={remove} />
+          ? <Reservations rows={rows} loading={loading} onRefresh={load} onUpdate={update} onDelete={remove} onAdd={add} />
           : <Stats rows={rows} loading={loading} />}
       </main>
     </div>

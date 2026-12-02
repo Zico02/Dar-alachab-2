@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { VISIT, money } from "@/config";
-import { FISH, amountOf, dateOf, fishesOf, todayInRabat, type Reservation } from "@/lib/reservations";
+import { FISH, SOURCE_LABEL, amountOf, dateOf, fishesOf, todayInRabat, type Reservation, type Source } from "@/lib/reservations";
 import { Bars, Columns, type Datum } from "./charts";
 
 /**
@@ -110,6 +110,14 @@ export function Stats({ rows, loading }: { rows: Reservation[]; loading: boolean
     })).filter((d, i) => !(i === 4 && d.value === 0 && VISIT.closedDays.includes(5)));
     const hours: Datum[] = VISIT.times.map((h) => ({ key: h, label: h, value: sum(inP.filter((r) => r.time === h), (r) => r.persons) }));
 
+    // where the tables came from: the website, walk-ins, phone bookings (older rows have no source: the website)
+    const origin = (r: Reservation): Source => r.source ?? "site";
+    const sources: Datum[] = (["site", "sur_place", "telephone"] as Source[]).map((k) => ({
+      key: k, label: SOURCE_LABEL[k], value: inP.filter((r) => origin(r) === k).length,
+    }));
+    const walkIn = inP.filter((r) => origin(r) === "sur_place");
+    const walkInTakings = sum(walkIn.filter((r) => r.status === "arrive"), amountOf);
+
     const revenue = sum(arrivedP, amountOf);
     const prevRevenue = prev ? sum(inPrev.filter((r) => r.status === "arrive"), amountOf) : null;
     const covers = sum(arrivedP, (r) => r.persons);
@@ -118,7 +126,7 @@ export function Stats({ rows, loading }: { rows: Reservation[]; loading: boolean
     return {
       thisMonth: { key: thisMonth, value: takings(thisMonth) },
       lastMonth: { key: lastMonth, value: takings(lastMonth), before: takings(monthKey(iso(new Date(t.getFullYear(), t.getMonth() - 2, 1)))) },
-      byDay, over, fish, weekday, hours,
+      byDay, over, fish, weekday, hours, sources, walkIn: walkIn.length, walkInTakings,
       revenue, prevRevenue, covers, bookings: inP.length, prevBookings: prev ? inPrev.length : null,
       showRate, avgTable: arrivedP.length ? covers / arrivedP.length : null,
       topFish: fish.find((f) => f.key !== "Non précisé" && f.value > 0) ?? null,
@@ -128,6 +136,7 @@ export function Stats({ rows, loading }: { rows: Reservation[]; loading: boolean
   const dh = (n: number) => money(Math.round(n));
   const plates = (n: number) => `${n} ${n > 1 ? "assiettes" : "assiette"}`;
   const guests = (n: number) => `${n} ${n > 1 ? "personnes" : "personne"}`;
+  const tables = (n: number) => `${n} ${n > 1 ? "tables" : "table"}`;
 
   return (
     <div className={loading && rows.length ? "ad-stats is-loading" : "ad-stats"}>
@@ -169,6 +178,16 @@ export function Stats({ rows, loading }: { rows: Reservation[]; loading: boolean
         </div>
 
         <div className="ad-card ad-chart-card">
+          <h2>D&apos;où viennent les tables</h2>
+          <p className="ad-muted">
+            {s.bookings
+              ? <>Sur place : <b>{Math.round((s.walkIn / s.bookings) * 100)} %</b> des tables{s.walkInTakings ? <>, {dh(s.walkInTakings)} encaissés</> : null}.</>
+              : "Aucune table sur la période."}
+          </p>
+          <Bars data={s.sources} format={tables} unit="Tables" label="Tables par origine" />
+        </div>
+
+        <div className="ad-card ad-chart-card ad-chart-wide">
           <h2>Les jours les plus demandés</h2>
           <p className="ad-muted">Personnes réservées, toutes réservations.</p>
           <Columns data={s.weekday} format={guests} unit="Personnes" label="Personnes réservées par jour de la semaine" />

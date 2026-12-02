@@ -1,3 +1,4 @@
+import { closedPeriods, periodOf } from "@/lib/closed";
 import { checkReservation, unavailableFish } from "@/lib/reservations";
 import { supabaseServer } from "@/lib/supabase";
 
@@ -23,6 +24,12 @@ export async function POST(request: Request) {
       { error: "Les réservations en ligne ne sont pas encore ouvertes : appelez-nous au 05 37 20 20 37." },
       { status: 503 },
     );
+  }
+
+  // a closing period (Ramadan, holidays) set in the admin
+  const closing = periodOf(checked.value.date, await closedPeriods(supabase));
+  if (closing) {
+    return Response.json({ error: closing.label === "Ramadan" ? "Le restaurant est fermé pendant le Ramadan : choisissez un autre jour." : "Le restaurant est fermé ce jour-là : choisissez un autre jour." }, { status: 422 });
   }
 
   // a fish the admin has switched off today cannot be booked

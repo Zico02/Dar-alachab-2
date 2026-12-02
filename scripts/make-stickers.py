@@ -19,24 +19,28 @@ LONG = 640  # the longest side of a sticker, in pixels
 LIGHT = 247  # how close to white the background is (the paper is 254-255; a silver belly is lighter than you think)
 
 
-def white_mask(rgb: Image.Image) -> Image.Image:
+def white_mask(rgb: Image.Image, light: int = 0) -> Image.Image:
     """255 where a pixel is close to white and nearly grey, else 0."""
     r, g, b = rgb.split()
     lo = ImageChops.darker(ImageChops.darker(r, g), b)
     hi = ImageChops.lighter(ImageChops.lighter(r, g), b)
-    light = lo.point(lambda v: 255 if v >= LIGHT else 0)
+    light = lo.point(lambda v: 255 if v >= (light or LIGHT) else 0)
     grey = ImageChops.subtract(hi, lo).point(lambda v: 255 if v <= 22 else 0)
     return ImageChops.multiply(light, grey)
 
 
 GAP = 11  # outline gaps narrower than this are closed while filling, so a white belly behind two fins stays
 REACH = 4  # then the background reaches this far back into the closed gaps
+# drawings with no white inside them can let the background into every gap
+GAP_FOR = {"lotte": 3}
+# drawings with a soft grey shadow round them: a lower threshold takes the shadow off too
+LIGHT_FOR = {"poisson-grille": 214}
 
 
-def background(mask: Image.Image) -> Image.Image:
+def background(mask: Image.Image, gap: int = GAP) -> Image.Image:
     """the near-white pixels connected to the border: 255 there, else 0."""
     # the drawing with its narrow gaps closed
-    subject = ImageChops.invert(mask).filter(ImageFilter.MaxFilter(GAP)).filter(ImageFilter.MinFilter(GAP))
+    subject = ImageChops.invert(mask).filter(ImageFilter.MaxFilter(gap)).filter(ImageFilter.MinFilter(gap))
     outside = flood(ImageChops.multiply(mask, ImageChops.invert(subject)))
     # back into the gaps' edges, through white only
     near = outside.filter(ImageFilter.MaxFilter(2 * REACH + 1))
@@ -57,7 +61,7 @@ def flood(mask: Image.Image) -> Image.Image:
 
 def sticker(path: Path) -> Image.Image:
     rgb = Image.open(path).convert("RGB")
-    bg = background(white_mask(rgb))
+    bg = background(white_mask(rgb, LIGHT_FOR.get(path.stem, 0)), GAP_FOR.get(path.stem, GAP))
     # a band two pixels wide round the drawing, where the alpha fades with the whiteness
     band = ImageChops.subtract(bg.filter(ImageFilter.MaxFilter(5)), bg)
     lo = ImageChops.darker(ImageChops.darker(*rgb.split()[:2]), rgb.split()[2])

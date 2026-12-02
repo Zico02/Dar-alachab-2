@@ -55,6 +55,9 @@ const BURST: [number, number, number, number][] = [
   [126, 0.68, 0.23, -8],
 ];
 
+/** long, thin drawings look small at a plate's share: these are drawn this much larger round the plate */
+const BURST_ZOOM: Partial<Record<IngredientKey, number>> = { requin: 1.75, lotte: 1.4, calamar: 1.1 };
+
 type View = { cx: number; cy: number; s: number };
 
 /**
@@ -351,7 +354,8 @@ export function Table() {
         <div className="tv-burst" key={dish.file} aria-hidden>
           {(dish.ingredients.filter(Boolean) as IngredientKey[]).map((key, i) => {
             const g = INGREDIENTS[key];
-            const [angle, dist, size, tilt] = BURST[i];
+            const [angle, dist, base, tilt] = BURST[i];
+            const size = base * (BURST_ZOOM[key] ?? 1);
             const long = Math.max(g.w, g.h);
             return (
               <span

@@ -81,12 +81,18 @@ function Kitchen() {
         <img key={i} className={`tx-drift tx-drift-${i + 1}`} src={ingSrc(ing)} alt="" aria-hidden="true" draggable={false} />
       ))}
       <div className="tx-wrap">
-        {/* the fish of the day, just above the title, swimming where they are */}
-        <div className="tx-sea" aria-hidden="true">
+        {/* the fish of the day, just above the title, rising to the right; each tells its name, its good and its dish */}
+        <div className="tx-sea">
+          <p className="tx-eyebrow tx-sea-title"><i />{KITCHEN.fishTitle}</p>
           {KITCHEN.fish.map((f, i) => (
-            <span key={f} className={`tx-fish tx-fish-${i + 1}`}>
+            <span key={f.key} className={`tx-fish tx-fish-${i + 1}`} tabIndex={0} aria-describedby={`tx-fish-card-${i}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={ingSrc(f)} alt="" draggable={false} />
+              <img src={ingSrc(f.key)} alt={f.name} draggable={false} />
+              <span className="tx-fish-card" id={`tx-fish-card-${i}`} role="tooltip">
+                <b>{f.name}</b>
+                <span><em>{tr("Bienfaits")}</em>{f.benefits}</span>
+                <span><em>{tr("Au menu")}</em>{f.recipe}</span>
+              </span>
             </span>
           ))}
         </div>

@@ -69,9 +69,16 @@ export const INGREDIENTS = {
   orge: { file: "/stickers/orge-noix.webp", name: "Orge aux noix", w: 640, h: 470 },
   fruits: { file: "/stickers/fruits.webp", name: "Fruits rouges et grenade", w: 640, h: 454 },
   miel: { file: "/stickers/miel.webp", name: "Miel", w: 523, h: 640 },
-  huile: { file: "/stickers/huile.svg", name: "Huile d'olive", w: 320, h: 440 },
-  calamar: { file: "/stickers/calamar.svg", name: "Calamar", w: 640, h: 280 },
-  requin: { file: "/stickers/requin.svg", name: "Requin", w: 640, h: 260 },
+  huile: { file: "/stickers/huile.webp", name: "Huile d'olive", w: 640, h: 556 },
+  figues: { file: "/stickers/figues.webp", name: "Figues", w: 640, h: 468 },
+  raisins: { file: "/stickers/raisins.webp", name: "Raisins secs", w: 640, h: 461 },
+  caroube: { file: "/stickers/caroube.webp", name: "Caroube", w: 640, h: 378 },
+  calamar: { file: "/stickers/calamar.webp", name: "Calamar", w: 640, h: 212 },
+  requin: { file: "/stickers/requin.webp", name: "Requin", w: 640, h: 204 },
+  lotte: { file: "/stickers/lotte.webp", name: "Lotte", w: 640, h: 321 },
+  epinards: { file: "/stickers/epinards.webp", name: "Épinards", w: 640, h: 556 },
+  poissonGrille: { file: "/stickers/poisson-grille.webp", name: "Poisson grillé", w: 640, h: 354 },
+  verre: { file: "/stickers/verre.webp", name: "Jus de la maison", w: 325, h: 640 },
 } as const;
 
 export type IngredientKey = keyof typeof INGREDIENTS;
@@ -126,7 +133,7 @@ export const DISHES: Dish[] = [
   { file: "dish-03.webp", course: "Le plat", name: ["Tajine", "aux épinards"],
     line: "Épinards fondants, lotte, calamars et requin, servis dans la terre cuite.",
     linen: "#e3e8d4", floor: "#141f0f", accent: "#8fb23a",
-    ingredients: ["calamar", "requin", "basil", "lemon"],
+    ingredients: ["calamar", "requin", "lotte", "epinards"],
     onThePlate: ["Épinards", "Lotte", "Calamars", "Requin"],
     allergens: "Poisson, mollusques", pairing: "Jus maison à volonté" },
   { file: "dish-04.webp", course: "Poisson au choix", name: ["Loup (bar),", "au charbon"], choice: true,
@@ -162,7 +169,7 @@ export const DISHES: Dish[] = [
   { file: "dish-11.webp", course: "À boire", name: ["Jus", "de la maison"],
     line: "Raisins secs, figue et caroube, préparés à la maison et servis à volonté.",
     linen: "#efdcdc", floor: "#240b10", accent: "#b8435a",
-    ingredients: ["fruits", "pomegranate", "walnut", "orange"],
+    ingredients: ["caroube", "pomegranate", "figues", "orange"],
     onThePlate: ["Raisins secs", "Figue", "Caroube", "À volonté"],
     allergens: "Aucun", pairing: "Tout le repas" },
   { file: "dish-08.webp", course: "Pour finir", name: ["Orge au miel,", "fruits de saison"],
@@ -200,9 +207,18 @@ export const KITCHEN = {
     { n: "6", label: "Jours sur 7" },
   ],
   /** the cut-outs that drift round the words, above the photos (positions in globals.css, .tx-drift-1 …) */
-  cutouts: ["olives", "harissa", "pain", "fruits", "miel", "orge", "lemon", "chilli"] as IngredientKey[],
-  /** the fish that swim slowly above the title (lanes in globals.css, .tx-fish-1 …) */
-  fish: ["loup", "dorade", "saintPierre", "sole", "calamar", "requin"] as IngredientKey[],
+  cutouts: ["olives", "harissa", "pain", "fruits", "miel", "orge", "lemon", "chilli", "huile", "figues", "raisins", "caroube", "poissonGrille", "verre"] as IngredientKey[],
+  /** the fish that swim slowly above the title (lanes in globals.css, .tx-fish-1 …), and what a guest reads when pointing at one */
+  fishTitle: "Nos poissons",
+  fish: [
+    { key: "loup", name: "Loup (bar)", benefits: "Riche en oméga-3 et en protéines, une chair fine et peu grasse.", recipe: "Grillé entier au charbon, avec des brochettes de requin." },
+    { key: "dorade", name: "Dorade", benefits: "Riche en protéines et en vitamine D, une chair maigre et délicate.", recipe: "Farcie aux herbes et grillée sur la braise." },
+    { key: "saintPierre", name: "Saint-Pierre", benefits: "Une chair blanche et ferme, riche en protéines et en phosphore.", recipe: "Grillé entier au feu de bois." },
+    { key: "sole", name: "Sole", benefits: "Très maigre et digeste, riche en vitamines B.", recipe: "Entière sur la braise, avec herbes fraîches et citron." },
+    { key: "calamar", name: "Calamar", benefits: "Riche en protéines, en zinc et en vitamine B12.", recipe: "Dans le tajine aux épinards." },
+    { key: "requin", name: "Requin", benefits: "Une chair ferme, riche en protéines et pauvre en graisses.", recipe: "En brochettes avec chaque poisson grillé, et dans la soupe." },
+    { key: "lotte", name: "Lotte", benefits: "Une chair blanche, très maigre et riche en protéines.", recipe: "Dans la soupe de poisson et le tajine aux épinards." },
+  ] as { key: IngredientKey; name: string; benefits: string; recipe: string }[],
   /**
    * Photos of the house, in /public/maison (made by scripts/make-maison.py),
    * laid out in two rows under the text. `w`/`h` are the file's pixel size.

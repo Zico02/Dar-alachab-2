@@ -221,6 +221,8 @@ html { scroll-behavior: smooth; }
 .tx-kitchen { background: var(--paper); color: var(--ink); padding: clamp(90px, 13vw, 190px) 0 0; --p: 0.5; }
 .tx-kitchen-foot { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 40px 80px; margin-top: clamp(40px, 6vw, 84px); }
 .tx-facts { display: flex; gap: clamp(26px, 4vw, 64px); }
+/* the three figures sit lower than the paragraph, leaving room above them for the stickers */
+@media (min-width: 760px) { .tx-kitchen-foot { align-items: start; } .tx-kitchen-foot .tx-facts { margin-top: clamp(90px, 13vw, 230px); } }
 .tx-facts dd { font-family: var(--font-serif), Georgia, serif; font-size: clamp(38px, 4.4vw, 64px); line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .tx-facts dt { margin-top: 10px; font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.62; }
 /* the cut-outs drift round the words, in the space right of the title and above the numbers;
@@ -229,20 +231,35 @@ html { scroll-behavior: smooth; }
 .tx-kitchen-top > .tx-wrap { position: relative; z-index: 1; }
 .tx-drift { position: absolute; z-index: 0; width: var(--w); height: auto; filter: drop-shadow(10px 18px 16px rgba(60, 30, 10, 0.28)); transform: translate3d(0, calc((var(--p) - 0.5) * var(--travel)), 0) rotate(calc(var(--turn) + var(--p) * var(--spin))); will-change: transform; pointer-events: none; }
 /* our drawings turn only a little: a bowl upside down looks spilt */
-.tx-drift-1 { --w: clamp(110px, 11vw, 200px); --travel: -90px; --turn: -8deg; --spin: 14deg; inset-inline-end: 1%; top: -14%; }
-.tx-drift-2 { --w: clamp(90px, 8.6vw, 160px); --travel: -130px; --turn: 10deg; --spin: -12deg; inset-inline-end: 20%; top: -3%; }
-.tx-drift-3 { --w: clamp(96px, 9.4vw, 170px); --travel: -110px; --turn: -6deg; --spin: 10deg; inset-inline-end: 11%; top: 23%; }
-.tx-drift-4 { --w: clamp(84px, 8vw, 150px); --travel: -70px; --turn: 8deg; --spin: -14deg; inset-inline-end: 0%; top: 37%; }
-.tx-drift-5 { --w: clamp(46px, 4.2vw, 76px); --travel: -120px; --turn: -24deg; --spin: 20deg; inset-inline-end: 29%; top: 21%; }
-.tx-drift-6 { --w: clamp(84px, 8vw, 150px); --travel: -60px; --turn: -4deg; --spin: 8deg; inset-inline-end: 22%; top: 45%; }
-.tx-drift-7 { --w: clamp(54px, 5vw, 92px); --travel: -150px; --turn: 0deg; --spin: 60deg; inset-inline-end: 33%; top: -9%; }
-.tx-drift-8 { --w: clamp(56px, 5.2vw, 96px); --travel: -80px; --turn: 160deg; --spin: -50deg; inset-inline-end: 7%; top: 60%; }
+.tx-drift-1 { --w: clamp(110px, 11vw, 200px); --travel: -75px; --turn: -6deg; --spin: 6deg; inset-inline-end: 0.8%; top: 29.1%; }
+.tx-drift-2 { --w: clamp(90px, 8.6vw, 160px); --travel: -80px; --turn: 4deg; --spin: 0deg; inset-inline-end: 2.3%; top: 0.5%; }
+.tx-drift-3 { --w: clamp(96px, 9.4vw, 170px); --travel: -75px; --turn: -4deg; --spin: 4deg; inset-inline-end: 44.7%; top: 58.9%; }
+.tx-drift-4 { --w: clamp(84px, 8vw, 150px); --travel: -70px; --turn: 6deg; --spin: -10deg; inset-inline-end: -0.3%; top: 62.2%; }
+/* the honey pours into the bowl of barley and nuts (drift 6): it is placed from the bowl's size, and they move together.
+   --bw / --hw: the bowl's and the dipper's widths; the drip ends a quarter of the way across the dipper (0.25),
+   at its foot, and stops just above the bowl's rim, 10px clear of it */
+.tx-kitchen-top { --bw: clamp(84px, 8vw, 150px); --hw: clamp(40px, 3.8vw, 72px); --pw: clamp(130px, 13vw, 230px); --pe: 27.6%; --pt: 38.0%; --lw: clamp(54px, 5vw, 92px); --gw: clamp(42px, 4.2vw, 76px); }
+.tx-drift-5 { --w: var(--hw); --travel: -75px; --turn: 0deg; --spin: 0deg; inset-inline-end: calc(18.1% + var(--bw) * 0.5 - var(--hw) * 0.75); top: calc(46.6% - var(--hw) * 1.224 - 10px); }
+.tx-drift-6 { --w: var(--bw); --travel: -75px; --turn: 0deg; --spin: 0deg; inset-inline-end: 18.1%; top: 46.6%; }
+/* over the grilled fish: the lemon, centred and a little above the plate, and the glass of house juice to its right.
+   The plate's drawing is 0.553 as tall as it is wide; the glass 1.97 as tall as wide; the lemon round */
+.tx-drift-7 { --w: var(--lw); --travel: -75px; --turn: 0deg; --spin: 0deg; inset-inline-end: calc(var(--pe) + var(--pw) * 0.5 - var(--lw) * 0.5); top: calc(var(--pt) - var(--lw) - 16px); }
+.tx-drift-8 { --w: clamp(56px, 5.2vw, 96px); --travel: -80px; --turn: 168deg; --spin: 0deg; inset-inline-end: 3.2%; top: -3.7%; z-index: 1; }
+/* olive oil, figs, raisins and carob, in the free spaces: under the title, beside its second line, among the dishes */
+.tx-drift-9 { --w: clamp(90px, 8.4vw, 150px); --travel: -75px; --turn: 0deg; --spin: 4deg; inset-inline-end: 45.2%; top: 37.9%; }
+.tx-drift-10 { --w: clamp(70px, 6.6vw, 118px); --travel: -80px; --turn: -6deg; --spin: 10deg; inset-inline-end: 13.5%; top: 16.3%; }
+.tx-drift-11 { --w: clamp(66px, 7vw, 124px); --travel: -75px; --turn: 8deg; --spin: -8deg; inset-inline-end: 9.4%; top: 56.4%; }
+.tx-drift-12 { --w: clamp(80px, 8.4vw, 150px); --travel: -70px; --turn: -8deg; --spin: 6deg; inset-inline-end: 30.8%; top: 65.5%; }
+.tx-drift-13 { --w: var(--pw); --travel: -75px; --turn: -6deg; --spin: 0deg; inset-inline-end: var(--pe); top: var(--pt); }
+.tx-drift-14 { --w: var(--gw); --travel: -75px; --turn: 0deg; --spin: 0deg; inset-inline-end: calc(var(--pe) + var(--pw) * 0.5 - var(--lw) * 0.5 - var(--gw) - 64px); top: calc(var(--pt) - var(--gw) * 1.97 - 58px); }
 
 /* the fish, just above the title: each swims where it is, drifting a little to and fro */
-.tx-sea { position: absolute; inset-inline-start: var(--pad); bottom: calc(100% + 6px); width: min(100% - 2 * var(--pad), 1180px); height: clamp(90px, 10vw, 150px); pointer-events: none; }
-.tx-fish { position: absolute; inset-inline-start: var(--x); top: var(--y); width: var(--w); animation: tx-hover var(--t) ease-in-out infinite; animation-delay: var(--d); will-change: transform; }
+/* --lw: the monkfish's width; --sl: where the row starts, from the page's edge. The row stops short of the monkfish's corner */
+.tx-sea { --lw: clamp(96px, 9.4vw, 150px); --sl: calc(max(0px, 50vw - 640px) + var(--pad)); position: absolute; inset-inline-start: var(--pad); bottom: calc(100% + 6px); width: min(100% - 2 * var(--pad), 1240px, 100vw - var(--sl) - var(--lw) - 2vw - 48px); height: clamp(84px, calc(13vw - 10px), 180px); display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+/* side by side with the same gap between each, in a V: the sea bass high on the left, down to the sole, back up to the monkfish high on the right */
+.tx-fish { position: relative; flex: none; top: var(--y); width: var(--w); pointer-events: auto; cursor: help; outline: none; animation: tx-hover var(--t) ease-in-out infinite; animation-delay: var(--d); will-change: transform; }
+.tx-sea-title { position: absolute; top: 0; inset-inline-start: 0; margin: 0 !important; }
 .tx-fish img { display: block; width: 100%; height: auto; filter: drop-shadow(8px 14px 10px rgba(60, 30, 10, 0.22)); animation: tx-bob var(--b, 3.6s) ease-in-out infinite; transform-origin: 60% 50%; }
-.tx-fish-2 img, .tx-fish-4 img { scale: -1 1; }
 @keyframes tx-hover {
   0%, 100% { transform: translate(0, 0); }
   30% { transform: translate(var(--dx), -6px); }
@@ -255,13 +272,17 @@ html { scroll-behavior: smooth; }
   50% { transform: translateY(-1px) rotate(1.5deg) skewY(0deg); }
   75% { transform: translateY(4px) rotate(0deg) skewY(-1.4deg); }
 }
-.tx-fish-1 { --w: clamp(96px, 10vw, 170px); --x: 0%; --y: 30%; --t: 9s; --d: -2s; --b: 3.4s; --dx: 14px; }
-.tx-fish-2 { --w: clamp(84px, 8.6vw, 148px); --x: 19%; --y: 4%; --t: 11s; --d: -6s; --b: 4.1s; --dx: -12px; }
-.tx-fish-3 { --w: clamp(88px, 8.6vw, 150px); --x: 38%; --y: 22%; --t: 10s; --d: -4s; --b: 4.6s; --dx: 10px; }
-.tx-fish-4 { --w: clamp(84px, 8.6vw, 148px); --x: 53%; --y: 8%; --t: 12s; --d: -8s; --b: 3.9s; --dx: -14px; }
+.tx-fish-1 { --w: clamp(96px, 10vw, 150px); --y: 13%; --t: 9s; --d: -2s; --b: 3.4s; --dx: 6px; }
+.tx-fish-2 { --w: clamp(84px, 8.6vw, 136px); --y: 28.6%; --t: 11s; --d: -6s; --b: 4.1s; --dx: -6px; }
+.tx-fish-3 { --w: clamp(88px, 8.6vw, 140px); --y: 44.3%; --t: 10s; --d: -4s; --b: 4.6s; --dx: 6px; }
+.tx-fish-4 { --w: clamp(84px, 8.6vw, 136px); --y: 60%; --t: 12s; --d: -8s; --b: 3.9s; --dx: -6px; }
 /* the calamari and the little shark, to the right of the fish */
-.tx-fish-5 { --w: clamp(84px, 8.4vw, 144px); --x: 70%; --y: 26%; --t: 10s; --d: -3s; --b: 3.2s; --dx: 10px; }
-.tx-fish-6 { --w: clamp(92px, 9vw, 156px); --x: 85%; --y: 2%; --t: 13s; --d: -7s; --b: 4.4s; --dx: 16px; }
+.tx-fish-5 { --w: clamp(84px, 8.4vw, 132px); --y: 44.3%; --t: 10s; --d: -3s; --b: 3.2s; --dx: 6px; }
+.tx-fish-6 { --w: clamp(124px, 12.6vw, 212px); --y: 28.6%; --t: 13s; --d: -7s; --b: 4.4s; --dx: -6px; }
+/* the monkfish: out of the row, at the top right of the page (as far as the page's edge, past the text column), turned to face the shark */
+.tx-fish-7 { --w: var(--lw); --t: 11s; --d: -5s; --b: 4.8s; --dx: -6px; position: absolute; top: 13%; inset-inline-start: calc(100vw - var(--sl) - var(--lw) - 2vw); }
+.tx-fish-7 img { scale: -1 1; }
+.tx-sea .tx-fish-7:hover img, .tx-sea .tx-fish-7:focus img { scale: 1.06; }
 @media (prefers-reduced-motion: reduce) {
   .tx-fish, .tx-fish img { animation: none; }
 }
@@ -458,10 +479,10 @@ html { scroll-behavior: smooth; }
   .tv-more { display: none; }
   .tx-kitchen-foot, .tx-wine-head { grid-template-columns: 1fr; }
   .tx-facts { justify-content: space-between; gap: 16px; }
-  .tx-drift-1 { inset-inline-end: -8%; top: -8%; } .tx-drift-2 { inset-inline-end: 34%; top: -6%; } .tx-drift-3, .tx-drift-4, .tx-drift-5, .tx-drift-6, .tx-drift-7, .tx-drift-8 { display: none; }
-  .tx-sea { height: 80px; }
-  .tx-fish-1 { --x: 0%; } .tx-fish-2 { --x: 34%; } .tx-fish-4 { --x: 68%; }
-  .tx-fish-3, .tx-fish-5, .tx-fish-6 { display: none; }
+  .tx-drift-1 { inset-inline-end: -8%; top: -8%; } .tx-drift-2 { inset-inline-end: 34%; top: -6%; } .tx-drift-3, .tx-drift-4, .tx-drift-5, .tx-drift-6, .tx-drift-7, .tx-drift-8, .tx-drift-9, .tx-drift-10, .tx-drift-11, .tx-drift-12, .tx-drift-13, .tx-drift-14 { display: none; }
+  .tx-sea { height: 84px; }
+  .tx-fish-1 { --y: 4%; } .tx-fish-2 { --y: 28%; } .tx-fish-4 { --y: 52%; }
+  .tx-fish-3, .tx-fish-5, .tx-fish-6, .tx-fish-7 { display: none; }
   .tx-drift { opacity: 0.9; }
   .tx-market li img { width: 50px; height: 50px; } .tx-market li { grid-template-columns: 50px auto; }
   .tx-course li > * { grid-template-columns: auto 1fr auto auto; gap: 12px; align-items: center; }
@@ -678,3 +699,28 @@ html[lang="ar"] .tx-statement, html[lang="ar"] .tv-names h1 { line-height: 1.35;
 @media (hover: hover) { .tx-course li.is-out button:hover .tx-plus { background: none; border-color: color-mix(in srgb, var(--cream) 30%, transparent); color: inherit; transform: none; } }
 .tx-out-note { margin: -8px 0 14px; padding-inline-start: 72px; font-size: 13px; color: #e98a6c; }
 @media (max-width: 759px) { .tx-out-note { padding-inline-start: 62px; } }
+
+/* in Arabic the stickers swap sides: the dipper is turned round so its drip still meets the bowl */
+html[dir="rtl"] .tx-drift-5 { scale: -1 1; }
+
+/* ── pointing at a fish: its name, what it is good for, and where it is on the menu ── */
+.tx-fish-card { position: absolute; top: calc(100% + 8px); left: 50%; z-index: 20; display: flex; flex-direction: column; gap: 6px; width: 250px; padding: 14px 16px; border-radius: 16px; background: #fffaf2; color: #2b1410; box-shadow: 0 22px 44px -18px rgba(43, 20, 16, 0.55), 0 0 0 1px rgba(43, 20, 16, 0.06); font-size: 13px; line-height: 1.45; text-align: start; opacity: 0; translate: -50% 6px; pointer-events: none; transition: opacity 0.25s, translate 0.35s var(--ease); }
+.tx-fish-card::before { content: ""; position: absolute; top: -6px; left: calc(50% - 6px); width: 12px; height: 12px; background: inherit; rotate: 45deg; border-radius: 2px; }
+.tx-fish-card b { font-family: var(--font-serif), Georgia, serif; font-size: 19px; font-weight: 400; }
+.tx-fish-card em { display: block; margin-bottom: 1px; font-style: normal; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--red); }
+.tx-fish:hover, .tx-fish:focus { z-index: 30; animation-play-state: paused; }
+.tx-fish:hover img, .tx-fish:focus img { animation-play-state: paused; scale: -1.06 1.06; }
+.tx-fish img { transition: scale 0.6s var(--ease); }
+.tx-fish:hover .tx-fish-card, .tx-fish:focus .tx-fish-card { opacity: 1; translate: -50% 0; }
+/* at the two ends the card keeps inside the page */
+.tx-fish-1 .tx-fish-card { left: 0; translate: 0 6px; }
+.tx-fish-1 .tx-fish-card::before { left: 24px; }
+.tx-fish-1:hover .tx-fish-card, .tx-fish-1:focus .tx-fish-card { translate: 0 0; }
+.tx-fish-6 .tx-fish-card, .tx-fish-7 .tx-fish-card { left: auto; right: 0; translate: 0 6px; }
+.tx-fish-6 .tx-fish-card::before, .tx-fish-7 .tx-fish-card::before { left: auto; right: 24px; }
+.tx-fish-6:hover .tx-fish-card, .tx-fish-7:hover .tx-fish-card, .tx-fish-6:focus .tx-fish-card, .tx-fish-7:focus .tx-fish-card { translate: 0 0; }
+html[dir="rtl"] .tx-fish-1 .tx-fish-card { left: auto; right: 0; }
+html[dir="rtl"] .tx-fish-1 .tx-fish-card::before { left: auto; right: 24px; }
+html[dir="rtl"] .tx-fish-6 .tx-fish-card, html[dir="rtl"] .tx-fish-7 .tx-fish-card { right: auto; left: 0; }
+html[dir="rtl"] .tx-fish-6 .tx-fish-card::before, html[dir="rtl"] .tx-fish-7 .tx-fish-card::before { right: auto; left: 24px; }
+@media (max-width: 759px) { .tx-fish-card { width: 210px; } }

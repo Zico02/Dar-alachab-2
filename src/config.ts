@@ -292,7 +292,7 @@ export const MENU = {
   },
   /** the printed menu as it lies on our tables, shown under the courses (in /public) */
   card: {
-    image: "/menu-card.webp", w: 794, h: 949,
+    image: "/menu-card.webp", w: 944, h: 1128,
     caption: "La carte, telle qu'elle vous attend sur la table",
   },
 };
